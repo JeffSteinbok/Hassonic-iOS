@@ -25,6 +25,8 @@ struct TVAppEntity: AppEntity, Codable, Hashable {
     var remote: String?
     /// For an app that's a script: the script. Optional for the same reason.
     var script: String?
+    /// For an app opened by ID: the ID. Optional for the same reason.
+    var appId: String?
 
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(
@@ -38,6 +40,9 @@ struct TVAppEntity: AppEntity, Codable, Hashable {
     var actions: [TVRemoteAction] {
         if let script {
             return [.openAppScript(mediaPlayer: mediaPlayer, script: script, powerScript: powerScript)]
+        }
+        if let appId {
+            return [.openAppId(mediaPlayer: mediaPlayer, appId: appId, powerScript: powerScript)]
         }
         if let key, let remote {
             return [.openAppKey(mediaPlayer: mediaPlayer, remote: remote, key: key, powerScript: powerScript)]
@@ -59,7 +64,7 @@ struct TVAppEntity: AppEntity, Codable, Hashable {
                         systemImage: app.systemImage(on: tv.kind),
                         mediaPlayer: mediaPlayer, source: source, powerScript: tv.power,
                         key: app.tvKey, remote: app.tvKey == nil ? nil : tv.remote,
-                        script: app.tvScript
+                        script: app.tvScript, appId: app.tvAppId
                     )
                     return seen.insert(entity.id).inserted ? entity : nil
                 }

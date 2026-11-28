@@ -32,6 +32,9 @@ struct PinnedPageActivityAttributes: ActivityAttributes {
             /// `script.turn_on` for `command`, turning the TV (`entityId`)
             /// on first like `openApp`.
             case openAppScript
+            /// `media_player.play_media` type `app` with ID `command` on
+            /// `entityId`, turning the TV on first like `openApp`.
+            case openAppId
         }
 
         let kind: Kind

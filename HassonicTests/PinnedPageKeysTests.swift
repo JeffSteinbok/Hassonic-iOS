@@ -52,6 +52,7 @@ final class PinnedPageKeysTests: XCTestCase {
             .openApp(mediaPlayer: "media_player.tv", source: "Netflix", powerScript: nil),
             .openAppKey(mediaPlayer: "media_player.tv", remote: "remote.tv", key: "KEY_HDMI2", powerScript: "script.tv_power"),
             .openAppScript(mediaPlayer: "media_player.tv", script: "script.tv_hdmi1", powerScript: "script.tv_power"),
+            .openAppId(mediaPlayer: "media_player.tv", appId: "3201601007230", powerScript: nil),
         ]
         XCTAssertEqual(actions.compactMap(PinnedPageKeys.action).compactMap(PinnedPageKeys.remoteAction), actions)
     }

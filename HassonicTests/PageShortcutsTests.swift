@@ -88,5 +88,16 @@ final class PageShortcutsTests: XCTestCase {
         let decoded = try JSONDecoder().decode(TVAppEntity.self, from: JSONEncoder().encode(app))
         XCTAssertEqual(decoded.actions, app.actions)
     }
+
+    func testATVAppWithAnIdOpensIt() throws {
+        var tv = DashboardTVRemoteConfiguration.Device(kind: .samsung, remote: "remote.tv", mediaPlayer: "media_player.tv", power: "script.tv_power")
+        tv.apps = [.init(name: "HBO Max", appId: "3201601007230")]
+        let page = DashboardPageConfiguration(id: "remote", title: "Remote", systemIcon: "tv",
+                                              sections: [DashboardSectionConfiguration(title: nil, cards: [.tvRemote(.init(title: "Family Room", tv: tv))])])
+        let app = try XCTUnwrap(TVAppEntity.all(in: [page]).first)
+        XCTAssertEqual(app.actions, [.openAppId(mediaPlayer: "media_player.tv", appId: "3201601007230", powerScript: "script.tv_power")])
+        let decoded = try JSONDecoder().decode(TVAppEntity.self, from: JSONEncoder().encode(app))
+        XCTAssertEqual(decoded.actions, app.actions)
+    }
 }
 

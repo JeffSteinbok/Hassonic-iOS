@@ -258,11 +258,15 @@ enum TVRemoteAction: Equatable {
     /// an app tile that's a script, e.g. one that blasts the TV's IR code
     /// for one HDMI port.
     case openAppScript(mediaPlayer: String, script: String, powerScript: String?)
+    /// `media_player.play_media` with type `app` and the app's ID, turning
+    /// the TV on first the same way: for an app whose `source` name the
+    /// integration maps to the wrong app.
+    case openAppId(mediaPlayer: String, appId: String, powerScript: String?)
 
     /// Opening an app: it may have to wait for the TV to turn on.
     var wakesTV: Bool {
         switch self {
-        case .openApp, .openAppKey, .openAppScript: return true
+        case .openApp, .openAppKey, .openAppScript, .openAppId: return true
         default: return false
         }
     }
@@ -324,6 +328,10 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
         /// for one HDMI port. Wins over `key` and `source`, which can stay
         /// for builds that predate scripts.
         var script: String?
+        /// The TV's own ID for the app (a Tizen app ID on Samsung), opened
+        /// with `media_player.play_media` type `app`. Wins over `key` and
+        /// `source`, which can stay for builds that predate it.
+        var appId: String?
         /// The tile's brand colour, `#RRGGBB`.
         var color: String?
         /// A logo for the tile, a Home Assistant path like
@@ -353,6 +361,12 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
         var tvScript: String? {
             let script = (self.script ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             return script.isEmpty ? nil : script
+        }
+
+        /// The app ID it opens, if it has one.
+        var tvAppId: String? {
+            let id = (self.appId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return id.isEmpty ? nil : id
         }
 
         /// The key it sends, if it's a key.
@@ -491,6 +505,9 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
         guard let tv, let mediaPlayer = tv.mediaPlayer else { return [] }
         if let script = app.tvScript {
             return [.openAppScript(mediaPlayer: mediaPlayer, script: script, powerScript: tv.power)]
+        }
+        if let appId = app.tvAppId {
+            return [.openAppId(mediaPlayer: mediaPlayer, appId: appId, powerScript: tv.power)]
         }
         if let key = app.tvKey {
             return [.openAppKey(mediaPlayer: mediaPlayer, remote: tv.remote, key: key, powerScript: tv.power)]
