@@ -27,6 +27,12 @@ struct TVRemoteCardView: View {
     /// The TV media player's `source`: picks the app that's lit, and which
     /// page the box's panel opens on.
     var tvSource: String? = nil
+    /// The TV media player's `app_id`: with `tvSource`, how a tapped app
+    /// tile knows the TV got there.
+    var tvAppId: String? = nil
+    /// The TV media player's `last_updated`, so a tapped tile can tell a
+    /// fresh report from an old one.
+    var tvUpdated: String? = nil
     /// The TV is off: every key but its power is greyed out, the box's too,
     /// since nothing they send would show.
     var tvIsOff = false
@@ -51,6 +57,8 @@ struct TVRemoteCardView: View {
     /// The last command sent, or why listening couldn't start, shown on the
     /// box panel for a few seconds.
     @State private var voiceNote: String?
+    /// An app tile tapped and not yet on the TV.
+    @State private var appSwitch = TVAppSwitch()
 
     var body: some View {
         VStack(spacing: 12) {
@@ -77,6 +85,23 @@ struct TVRemoteCardView: View {
             }
             try? await Task.sleep(until: .now + .seconds(max(0, until.timeIntervalSinceNow)), clock: .continuous)
             if !Task.isCancelled { assumedOnUntil = nil }
+        }
+        .onChange(of: reportedTV) { _, tv in
+            appSwitch.observe(tv, in: configuration)
+        }
+        .task(id: appSwitch.nextDeadline) {
+            guard let deadline = appSwitch.nextDeadline else { return }
+            try? await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
+            if !Task.isCancelled { appSwitch.observe(reportedTV, in: configuration) }
+        }
+        .task(id: appSwitch.pending?.deadline) {
+            // Home Assistant can be slow to notice the TV switched: nudge it.
+            guard appSwitch.pending != nil else { return }
+            for delay in [3.0, 5.0] {
+                try? await Task.sleep(for: .seconds(delay))
+                guard !Task.isCancelled, appSwitch.pending != nil else { return }
+                refreshTV()
+            }
         }
         .onChange(of: boxIsIdle) { _, idle in
             if idle { voice.cancel() }
@@ -157,6 +182,11 @@ struct TVRemoteCardView: View {
         }
         .onAppear {
             if boxPage == nil { boxPage = defaultBoxPage }
+            #if DEBUG && targetEnvironment(simulator)
+            if let name = DemoMode.openTVApp, appSwitch.pending == nil, let app = configuration.tvApp(named: name) {
+                open(app)
+            }
+            #endif
         }
         .onChange(of: tvIsOnBox) { _, onBox in
             // Follow the TV: onto the box's keys when it switches to the
@@ -190,7 +220,9 @@ struct TVRemoteCardView: View {
 
     private func appsPanel(_ apps: [DashboardTVRemoteConfiguration.TVApp]) -> some View {
         AppsPanel(apps: apps,
-                  current: isOff ? nil : configuration.currentTVApp(source: tvSource)?.id,
+                  current: appSwitch.current(live: isOff ? nil : configuration.currentTVApp(source: tvSource)?.id),
+                  pending: appSwitch.pending?.app,
+                  failed: appSwitch.failed?.app,
                   loadImage: loadAppImage,
                   open: open)
     }
@@ -214,8 +246,14 @@ struct TVRemoteCardView: View {
     /// Opens an app, turning the TV on first if it's off.
     private func open(_ app: DashboardTVRemoteConfiguration.TVApp) {
         presses += 1
+        appSwitch.tap(app, in: configuration, tv: reportedTV)
         if isOff { assumedOnUntil = .now + 30 }
         perform(configuration.appActions(app))
+    }
+
+    /// What Home Assistant says the TV is showing, not what's assumed.
+    private var reportedTV: TVAppSwitch.TVState {
+        TVAppSwitch.TVState(source: tvSource, appId: tvAppId, isOff: tvIsOff, updated: tvUpdated)
     }
 
     /// The box isn't on screen: the TV is off, or showing one of its own apps.
@@ -534,6 +572,10 @@ private struct AppsPanel: View {
     let apps: [App]
     /// The id of the app on screen.
     let current: String?
+    /// The id of the app being switched to, if any.
+    let pending: String?
+    /// The id of an app that didn't come up in time.
+    let failed: String?
     let loadImage: (String) async -> UIImage?
     let open: (App) -> Void
 
@@ -547,7 +589,8 @@ private struct AppsPanel: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(spacing: 10) {
                     ForEach(row) { app in
-                        AppTile(app: app, isCurrent: app.id == current, loadImage: loadImage) { open(app) }
+                        AppTile(app: app, isCurrent: app.id == current, isPending: app.id == pending,
+                                didntSwitch: app.id == failed, loadImage: loadImage) { open(app) }
                     }
                 }
                 .frame(minHeight: 64, maxHeight: .infinity)
@@ -556,13 +599,18 @@ private struct AppsPanel: View {
         .padding(16)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(RemoteColors.boxPanel, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .animation(.easeInOut(duration: 0.2), value: current)
+        .animation(.easeInOut(duration: 0.2), value: [current, pending, failed])
     }
 }
 
 private struct AppTile: View {
     let app: DashboardTVRemoteConfiguration.TVApp
     let isCurrent: Bool
+    /// Tapped, and the TV hasn't reported it yet: a fainter ring and a
+    /// spinner.
+    let isPending: Bool
+    /// Tapped, and the TV never reported it: a quiet note for a moment.
+    let didntSwitch: Bool
     let loadImage: (String) async -> UIImage?
     let action: () -> Void
 
@@ -605,13 +653,38 @@ private struct AppTile: View {
                 RoundedRectangle(cornerRadius: 19, style: .continuous)
                     .strokeBorder(.white, lineWidth: 2.5)
                     .padding(-4)
-                    .opacity(isCurrent ? 1 : 0)
+                    .opacity(isCurrent ? 1 : isPending ? 0.5 : 0)
+            }
+            .overlay(alignment: .topTrailing) {
+                if isPending {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.white)
+                        .frame(width: 24, height: 24)
+                        .background(.black.opacity(0.55), in: Circle())
+                        .padding(5)
+                        .transition(.opacity)
+                        .accessibilityIdentifier("remote.app.\(app.name).pending")
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if didntSwitch {
+                    Text("Didn’t switch")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(.black.opacity(0.6), in: Capsule())
+                        .padding(.bottom, 5)
+                        .transition(.opacity)
+                        .accessibilityIdentifier("remote.app.\(app.name).didntSwitch")
+                }
             }
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(PressScaleButtonStyle())
         .accessibilityLabel("Open \(app.name)")
-        .accessibilityValue(isCurrent ? "On the TV" : "")
+        .accessibilityValue(isPending ? "Switching" : didntSwitch ? "Didn’t switch" : isCurrent ? "On the TV" : "")
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .accessibilityIdentifier("remote.app.\(app.name)")
         .task(id: app.image) {

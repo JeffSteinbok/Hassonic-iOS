@@ -109,6 +109,17 @@ final class HAWebSocketClient: ObservableObject, HAClientProtocol {
         self.entities = entities
         connectionState = .connected
     }
+
+    /// Demo mode: sets one of an entity's attributes, as if Home Assistant
+    /// had reported it just now.
+    func demoSetAttribute(_ entityId: String, _ key: String, to value: String) {
+        guard let index = entities.firstIndex(where: { $0.entityId == entityId }) else { return }
+        let old = entities[index]
+        var attributes = old.attributes
+        attributes[key] = .string(value)
+        entities[index] = HAEntityState(entityId: old.entityId, state: old.state, attributes: attributes,
+                                        lastChanged: old.lastChanged, lastUpdated: ISO8601DateFormatter().string(from: .now))
+    }
     #endif
 
     func connect(baseURL: URL, accessToken: String) {
