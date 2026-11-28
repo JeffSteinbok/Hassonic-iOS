@@ -63,8 +63,8 @@ enum DashboardCardActionRouter {
     /// turn on, so it finishes in the background; see `run` to wait for it.
     static func perform<Client: HAClientProtocol>(_ actions: [TVRemoteAction], client: Client) {
         for action in actions {
-            if case .openApp(let mediaPlayer, let source, let powerScript) = action {
-                Task { await openApp(source, on: mediaPlayer, powerScript: powerScript, client: client) }
+            if action.wakesTV {
+                Task { await run([action], client: client) }
             } else {
                 send(action, client: client)
             }
@@ -75,9 +75,12 @@ enum DashboardCardActionRouter {
     /// Siri or Lock Screen press that iOS may suspend once it returns.
     static func run<Client: HAClientProtocol>(_ actions: [TVRemoteAction], client: Client) async {
         for action in actions {
-            if case .openApp(let mediaPlayer, let source, let powerScript) = action {
+            switch action {
+            case .openApp(let mediaPlayer, let source, let powerScript):
                 await openApp(source, on: mediaPlayer, powerScript: powerScript, client: client)
-            } else {
+            case .openAppKey(let mediaPlayer, let remote, let key, let powerScript):
+                await openAppKey(key, remote: remote, on: mediaPlayer, powerScript: powerScript, client: client)
+            default:
                 send(action, client: client)
             }
         }
@@ -93,6 +96,24 @@ enum DashboardCardActionRouter {
     static func openApp<Client: HAClientProtocol>(
         _ source: String, on mediaPlayer: String, powerScript: String?, client: Client,
         sleep: (Duration) async -> Void = { try? await Task.sleep(for: $0) }
+    ) async {
+        await wakeTV(mediaPlayer, powerScript: powerScript, client: client, sleep: sleep)
+        client.selectSource(mediaPlayer, source: source)
+    }
+
+    /// Sends `key` to the TV's `remote`, turning it on first if it's off.
+    static func openAppKey<Client: HAClientProtocol>(
+        _ key: String, remote: String, on mediaPlayer: String, powerScript: String?, client: Client,
+        sleep: (Duration) async -> Void = { try? await Task.sleep(for: $0) }
+    ) async {
+        await wakeTV(mediaPlayer, powerScript: powerScript, client: client, sleep: sleep)
+        client.remoteSendCommand(remote, command: key)
+    }
+
+    /// Turns the TV on if it's off, and waits for it to say so.
+    private static func wakeTV<Client: HAClientProtocol>(
+        _ mediaPlayer: String, powerScript: String?, client: Client,
+        sleep: (Duration) async -> Void
     ) async {
         func isOff() -> Bool { ["off", "standby"].contains(client.entity(mediaPlayer)?.state) }
         if isOff() {
@@ -110,7 +131,6 @@ enum DashboardCardActionRouter {
             // Still off: send it anyway, which some TVs wake for.
             await sleep(tvWakeSettle)
         }
-        client.selectSource(mediaPlayer, source: source)
     }
 
     private static func send<Client: HAClientProtocol>(_ action: TVRemoteAction, client: Client) {
@@ -129,6 +149,8 @@ enum DashboardCardActionRouter {
             client.runScript(script)
         case .openApp(let mediaPlayer, let source, _):
             client.selectSource(mediaPlayer, source: source)
+        case .openAppKey(_, let remote, let key, _):
+            client.remoteSendCommand(remote, command: key)
         }
     }
 

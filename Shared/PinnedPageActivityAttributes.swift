@@ -26,12 +26,16 @@ struct PinnedPageActivityAttributes: ActivityAttributes {
             /// `media_player.select_source` with `command`, turning the TV
             /// on first if it's off, with `script` if there is one.
             case openApp
+            /// `remote.send_command` to `remote` with `command`, turning the
+            /// TV (`entityId`, its media player) on first like `openApp`.
+            case openAppKey
         }
 
         let kind: Kind
         let entityId: String
         var command: String? = nil
         var script: String? = nil
+        var remote: String? = nil
     }
 
     struct Key: Codable, Hashable, Identifiable {

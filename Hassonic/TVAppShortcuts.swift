@@ -19,6 +19,10 @@ struct TVAppEntity: AppEntity, Codable, Hashable {
     let mediaPlayer: String
     let source: String
     var powerScript: String?
+    /// For an app that's a key (`KEY_HDMI2`): the key, and the TV's remote
+    /// that sends it. Optional so apps saved by older builds still decode.
+    var key: String?
+    var remote: String?
 
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(
@@ -30,7 +34,10 @@ struct TVAppEntity: AppEntity, Codable, Hashable {
     }
 
     var actions: [TVRemoteAction] {
-        [.openApp(mediaPlayer: mediaPlayer, source: source, powerScript: powerScript)]
+        if let key, let remote {
+            return [.openAppKey(mediaPlayer: mediaPlayer, remote: remote, key: key, powerScript: powerScript)]
+        }
+        return [.openApp(mediaPlayer: mediaPlayer, source: source, powerScript: powerScript)]
     }
 
     /// Every app on every TV remote card, in config order, each once.
@@ -45,7 +52,8 @@ struct TVAppEntity: AppEntity, Codable, Hashable {
                     let entity = TVAppEntity(
                         id: "\(mediaPlayer)/\(app.name)", name: app.name, tvName: tvName,
                         systemImage: app.systemImage(on: tv.kind),
-                        mediaPlayer: mediaPlayer, source: source, powerScript: tv.power
+                        mediaPlayer: mediaPlayer, source: source, powerScript: tv.power,
+                        key: app.tvKey, remote: app.tvKey == nil ? nil : tv.remote
                     )
                     return seen.insert(entity.id).inserted ? entity : nil
                 }

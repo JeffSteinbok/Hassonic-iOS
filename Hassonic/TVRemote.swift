@@ -33,6 +33,18 @@ enum TVRemoteDeviceKind: String, Decodable, Equatable {
         }
     }
 
+    /// Keys that switch to an input rather than open something, e.g.
+    /// `KEY_HDMI2`, or SamsungTV Smart's SmartThings `ST_HDMI2`.
+    func isInputKey(_ key: String) -> Bool {
+        let key = key.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        switch self {
+        case .samsung:
+            return ["KEY_TV", "ST_TV"].contains(key) || key.hasPrefix("KEY_HDMI") || key.hasPrefix("ST_HDMI")
+        case .xfinity:
+            return false
+        }
+    }
+
     /// Positive identification only. A source list also contains user-renamed
     /// HDMI inputs, so membership alone is not evidence that a source is an app.
     func isKnownApp(_ source: String) -> Bool {
@@ -239,6 +251,17 @@ enum TVRemoteAction: Equatable {
     /// `media_player.select_source`, turning the TV on first if it's off:
     /// with `powerScript` if there is one, else `media_player.turn_on`.
     case openApp(mediaPlayer: String, source: String, powerScript: String?)
+    /// `remote.send_command` with `key`, turning the TV on first the same
+    /// way: an app tile that's a key, e.g. `KEY_HDMI2` for one input.
+    case openAppKey(mediaPlayer: String, remote: String, key: String, powerScript: String?)
+
+    /// Opening an app: it may have to wait for the TV to turn on.
+    var wakesTV: Bool {
+        switch self {
+        case .openApp, .openAppKey: return true
+        default: return false
+        }
+    }
 }
 
 /// The `tv_remote` card.
@@ -252,7 +275,7 @@ enum TVRemoteAction: Equatable {
 /// A TV with a media player can also have `apps`, a page of tiles beside the
 /// box's keys that each open one: `{ name: Netflix, color: "#E50914",
 /// image: /local/apps/netflix.png }`, `{ name: Max, source: HBO Max }`, or
-/// `{ name: Xfinity, source: HDMI }` for the box's input.
+/// `{ name: Xfinity, key: KEY_HDMI2 }` for the box's input.
 struct DashboardTVRemoteConfiguration: Decodable, Equatable {
     struct Device: Decodable, Equatable {
         let kind: TVRemoteDeviceKind
@@ -279,12 +302,18 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
 
     /// An app on the TV's apps page, opened through its media player's
     /// `select_source`. A source that's an input (`HDMI`) switches to it
-    /// instead, e.g. to the box.
+    /// instead, e.g. to the box; so does a `key` like `KEY_HDMI2`, which
+    /// picks one port where Samsung's generic `HDMI` source steps to the
+    /// next.
     struct TVApp: Decodable, Equatable, Identifiable {
         /// The tile's label, and what Siri and the Lock Screen call it.
         let name: String
         /// The app's name in the TV's `source_list`; defaults to `name`.
         var source: String?
+        /// A key to send the TV's remote instead of selecting `source`,
+        /// e.g. `KEY_HDMI2`. Wins over `source`, which can stay for builds
+        /// that predate keys.
+        var key: String?
         /// The tile's brand colour, `#RRGGBB`.
         var color: String?
         /// A logo for the tile, a Home Assistant path like
@@ -301,7 +330,19 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
         /// Its symbol where there's no room for the logo, e.g. on the Lock
         /// Screen: a TV for an input, else a play button.
         func systemImage(on kind: TVRemoteDeviceKind) -> String {
-            tvSource.map(kind.isInput) == true ? "tv.inset.filled" : "play.tv"
+            opensInput(on: kind) ? "tv.inset.filled" : "play.tv"
+        }
+
+        /// Whether it switches to an input (the box) rather than an app.
+        func opensInput(on kind: TVRemoteDeviceKind) -> Bool {
+            if let tvKey { return kind.isInputKey(tvKey) }
+            return tvSource.map(kind.isInput) ?? false
+        }
+
+        /// The key it sends, if it's a key.
+        var tvKey: String? {
+            let key = (self.key ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return key.isEmpty ? nil : key
         }
 
         /// The source it selects.
@@ -431,7 +472,11 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
     }
 
     func appActions(_ app: TVApp) -> [TVRemoteAction] {
-        guard let tv, let mediaPlayer = tv.mediaPlayer, let source = app.tvSource else { return [] }
+        guard let tv, let mediaPlayer = tv.mediaPlayer else { return [] }
+        if let key = app.tvKey {
+            return [.openAppKey(mediaPlayer: mediaPlayer, remote: tv.remote, key: key, powerScript: tv.power)]
+        }
+        guard let source = app.tvSource else { return [] }
         return [.openApp(mediaPlayer: mediaPlayer, source: source, powerScript: tv.power)]
     }
 
@@ -454,7 +499,7 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
             return app
         }
         guard tvIsOnBox(source: source) || tv.kind.isInput(source) else { return nil }
-        return apps.first { $0.tvSource.map(tv.kind.isInput) ?? false }
+        return apps.first { $0.opensInput(on: tv.kind) }
     }
 
     func actions(for key: TVRemoteKey, on side: TVRemoteSide) -> [TVRemoteAction] {
