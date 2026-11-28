@@ -60,6 +60,8 @@ enum PinnedPageKeys {
             return Action(kind: .openApp, entityId: mediaPlayer, command: source, script: powerScript)
         case .openAppKey(let mediaPlayer, let remote, let key, let powerScript):
             return Action(kind: .openAppKey, entityId: mediaPlayer, command: key, script: powerScript, remote: remote)
+        case .openAppScript(let mediaPlayer, let script, let powerScript):
+            return Action(kind: .openAppScript, entityId: mediaPlayer, command: script, script: powerScript)
         }
     }
 
@@ -73,6 +75,8 @@ enum PinnedPageKeys {
         case .openAppKey:
             guard let key = action.command, let remote = action.remote else { return nil }
             return .openAppKey(mediaPlayer: action.entityId, remote: remote, key: key, powerScript: action.script)
+        case .openAppScript:
+            return action.command.map { .openAppScript(mediaPlayer: action.entityId, script: $0, powerScript: action.script) }
         }
     }
 }

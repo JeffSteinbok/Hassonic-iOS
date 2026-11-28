@@ -29,6 +29,9 @@ struct PinnedPageActivityAttributes: ActivityAttributes {
             /// `remote.send_command` to `remote` with `command`, turning the
             /// TV (`entityId`, its media player) on first like `openApp`.
             case openAppKey
+            /// `script.turn_on` for `command`, turning the TV (`entityId`)
+            /// on first like `openApp`.
+            case openAppScript
         }
 
         let kind: Kind

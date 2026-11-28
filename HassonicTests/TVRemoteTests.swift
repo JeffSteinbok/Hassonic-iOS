@@ -444,6 +444,26 @@ final class TVRemoteTests: XCTestCase {
         XCTAssertFalse(TVRemoteDeviceKind.xfinity.isInputKey("KEY_HDMI2"))
     }
 
+    func testAnAppWithAScriptRunsIt_overItsKeyAndSource() throws {
+        for app in ["{ name: Xfinity, source: HDMI, script: script.family_room_samsung_tv_hdmi1 }",
+                    "{ name: Xfinity, source: HDMI, key: KEY_HDMI2, script: script.family_room_samsung_tv_hdmi1 }"] {
+            let remote = try withKeyApp(app)
+            let xfinity = remote.tvApps[1]
+            XCTAssertEqual(remote.appActions(xfinity),
+                           [.openAppScript(mediaPlayer: tvPlayer, script: "script.family_room_samsung_tv_hdmi1",
+                                           powerScript: "script.family_room_samsung_tv_power_toggle")], app)
+            XCTAssertEqual(xfinity.systemImage(on: .samsung), "tv.inset.filled")
+            // The box detection still goes by the source.
+            XCTAssertEqual(remote.currentTVApp(source: "TV/HDMI")?.name, "Xfinity")
+        }
+    }
+
+    func testABlankScriptFallsBackToTheSource() throws {
+        let remote = try withKeyApp("{ name: Xfinity, script: \"  \", source: HDMI }")
+        XCTAssertEqual(remote.appActions(remote.tvApps[1]),
+                       [.openApp(mediaPlayer: tvPlayer, source: "HDMI", powerScript: "script.family_room_samsung_tv_power_toggle")])
+    }
+
     func testABlankKeyFallsBackToTheSource() throws {
         let remote = try withKeyApp("{ name: Xfinity, key: \"  \", source: HDMI }")
         XCTAssertEqual(remote.appActions(remote.tvApps[1]),
@@ -558,6 +578,27 @@ final class TVRemoteTests: XCTestCase {
         })
         XCTAssertEqual(client.serviceCallLog.map { "\($0.entityId) \($0.method)" },
                        ["script.power runScript", "remote.tv remoteSendCommand:KEY_HDMI2"])
+        XCTAssertEqual(naps, 3)
+    }
+
+    func testOpeningAScriptAppOnAnOnTVJustRunsTheScript() async {
+        let client = MockHAClient()
+        client.simulateConnected(entities: [tv("on")])
+        await DashboardCardActionRouter.run(
+            [.openAppScript(mediaPlayer: tvPlayer, script: "script.hdmi1", powerScript: "script.power")], client: client)
+        XCTAssertEqual(client.serviceCallLog.map { "\($0.entityId) \($0.method)" }, ["script.hdmi1 runScript"])
+    }
+
+    func testOpeningAScriptAppOnAnOffTVWakesItFirst() async {
+        let client = MockHAClient()
+        client.simulateConnected(entities: [tv("off")])
+        var naps = 0
+        await DashboardCardActionRouter.openAppScript("script.hdmi1", on: tvPlayer, powerScript: "script.power", client: client, sleep: { _ in
+            naps += 1
+            if naps == 2 { client.simulateConnected(entities: [self.tv("on")]) }
+        })
+        XCTAssertEqual(client.serviceCallLog.map { "\($0.entityId) \($0.method)" },
+                       ["script.power runScript", "script.hdmi1 runScript"])
         XCTAssertEqual(naps, 3)
     }
 
