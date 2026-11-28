@@ -12,38 +12,19 @@ enum MusicTabMode: Equatable {
 /// The rules behind the Music tab's layout, kept apart from the views so
 /// they can be tested.
 enum MusicTabLayout {
-    /// The layout the account's state asks for: paused still counts as
-    /// playing, since the card is how you'd resume it.
-    static func wanted(hasMedia: Bool) -> MusicTabMode {
-        hasMedia ? .playing : .start
+    /// The layout the account's state asks for. `live` is the app's one
+    /// "really playing" rule (`ZonesActivityLifecycle.isLive`): playing, or
+    /// paused for less than `pauseGrace`, so a quick pause keeps the card up
+    /// to resume from, but a speaker left paused for hours with an old track
+    /// loaded doesn't hold the tab in the playing layout.
+    static func wanted(live: Bool) -> MusicTabMode {
+        live ? .playing : .start
     }
 
     /// How long the account has to stay stopped before the playing layout
     /// gives way, so a track change or account handoff that reports idle
     /// for a moment doesn't flash the start layout.
     static let stopGrace: Duration = .seconds(4)
-
-    /// The zones that are playing on their own: not the account's active
-    /// zone, and not one of its members. A playing group stands for its
-    /// members, so they aren't listed twice. `isPlaying` answers for one
-    /// entity (playing or paused).
-    static func otherPlaying(zones: [MusicZone], active: MusicZone?, isPlaying: (String) -> Bool) -> [MusicZone] {
-        var taken = Set<String>()
-        if let active {
-            taken.insert(active.entityId)
-            taken.formUnion(active.memberEntityIds)
-        }
-        let enabled = zones.filter(\.isEnabled)
-        let groups = enabled.filter {
-            $0.kind == .group && !taken.contains($0.entityId) && isPlaying($0.entityId)
-                && taken.isDisjoint(with: $0.memberEntityIds)
-        }
-        let covered = taken.union(groups.flatMap(\.memberEntityIds))
-        let speakers = enabled.filter {
-            $0.kind == .speaker && !covered.contains($0.entityId) && isPlaying($0.entityId)
-        }
-        return groups + speakers
-    }
 
     /// The speaker the start layout offers first: the one picked there
     /// before, else where the account last played, else none (ask).

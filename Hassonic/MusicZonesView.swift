@@ -91,7 +91,29 @@ struct MusicZonesView: View {
     }
 
     private var mode: MusicTabMode {
-        latch?.shown ?? MusicTabLayout.wanted(hasMedia: hasMedia || nowPlayingHasMedia(mediaEntity))
+        latch?.shown ?? MusicTabLayout.wanted(live: ZonesActivityLifecycle.isLive(mediaEntity, now: now))
+    }
+
+    /// Bumped when a paused account's grace runs out, so `accountLive` is
+    /// read again; reading it through `now` makes the view depend on it.
+    @State private var clock = Date()
+    private var now: Date {
+        _ = clock
+        return Date()
+    }
+
+    /// The account has a current track and is really playing: playing, or
+    /// paused only a moment ago. A pause left for hours drops to the start
+    /// layout, whose resume card picks it back up.
+    private var accountLive: Bool {
+        hasMedia && ZonesActivityLifecycle.isLive(mediaEntity, now: now)
+    }
+
+    /// When a paused account stops counting as live, if it's paused.
+    private var accountLiveDeadline: Date? {
+        guard hasMedia, let until = ZonesActivityLifecycle.liveUntil(mediaEntity, now: now),
+              until != .distantFuture else { return nil }
+        return until
     }
 
     /// Over the blurred cover: the playing layout with something to show.
@@ -100,13 +122,6 @@ struct MusicZonesView: View {
     /// Someone's in the middle of something: the layout waits for them.
     private var isHolding: Bool {
         isScrolling || starter.playOn != nil || showingMediaBrowser || showingPlayOn || !path.isEmpty
-    }
-
-    private var otherPlaying: [MusicZone] {
-        guard let selectedAccount else { return [] }
-        return MusicTabLayout.otherPlaying(zones: selectedAccount.zones, active: hasMedia ? activeZone : nil) { id in
-            ["playing", "paused"].contains(haClient.entity(id)?.state ?? "")
-        }
     }
 
     var body: some View {
@@ -275,7 +290,13 @@ struct MusicZonesView: View {
         .onChange(of: trackIdentity(for: mediaEntity)) { _, _ in
             transitionManager.update(entity: mediaEntity, baseURLString: haClient.baseURLString)
         }
-        .onChange(of: hasMedia) { _, _ in settleMode() }
+        .onChange(of: accountLive) { _, _ in settleMode() }
+        .task(id: accountLiveDeadline) {
+            guard let deadline = accountLiveDeadline else { return }
+            try? await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow) + 0.5))
+            guard !Task.isCancelled else { return }
+            clock = Date()
+        }
         .onChange(of: isHolding) { _, holding in
             withAnimation(.easeInOut(duration: 0.35)) { _ = latch?.hold(holding) }
         }
@@ -289,11 +310,11 @@ struct MusicZonesView: View {
     /// change or a handoff between speakers.
     private func settleMode() {
         stopTask?.cancel()
-        let wanted = MusicTabLayout.wanted(hasMedia: hasMedia)
+        let wanted = MusicTabLayout.wanted(live: accountLive)
         if wanted == .start, mode == .playing {
             stopTask = Task {
                 try? await Task.sleep(for: MusicTabLayout.stopGrace)
-                guard !Task.isCancelled, !hasMedia else { return }
+                guard !Task.isCancelled, !accountLive else { return }
                 withAnimation(.easeInOut(duration: 0.35)) { _ = latch?.want(.start) }
             }
         } else {
@@ -318,8 +339,6 @@ struct MusicZonesView: View {
         .frame(maxWidth: NowPlayingHero.maxSide)
         .frame(maxWidth: .infinity)
 
-        otherPlayingSection(title: "Also Playing")
-
         if !speakers.isEmpty {
             MusicSectionHeader(title: "Speaker Volume", onArtwork: onArtwork)
                 .padding(.top, 8)
@@ -338,26 +357,11 @@ struct MusicZonesView: View {
 
     @ViewBuilder
     private func startLayout(_ account: MediaAccount) -> some View {
-        otherPlayingSection(title: "Playing Elsewhere")
         MusicStartPage(
             account: account, speakerClaim: configuration.speakerClaim,
             recents: recentStore.items(for: account.entityId), hasMedia: hasMedia,
             activeZone: activeZone, providerName: configuration.mediaProvider?.name,
             starter: starter, browse: { showingMediaBrowser = true })
-    }
-
-    @ViewBuilder
-    private func otherPlayingSection(title: String) -> some View {
-        let others = otherPlaying
-        if !others.isEmpty {
-            MusicSectionHeader(title: title, onArtwork: onArtwork)
-                .padding(.top, mode == .playing ? 8 : 0)
-            VStack(spacing: 8) {
-                ForEach(others) { zone in
-                    OtherZoneRow(zone: zone, onArtwork: onArtwork)
-                }
-            }
-        }
     }
 
     private struct RecentsRefreshKey: Equatable {

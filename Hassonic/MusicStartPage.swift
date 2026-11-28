@@ -140,7 +140,7 @@ struct MusicStartPage: View {
     }
 
     private func isPlaying(_ zone: MusicZone) -> Bool {
-        ["playing", "paused"].contains(haClient.entity(zone.entityId)?.state ?? "")
+        ZonesActivityLifecycle.isLive(haClient.entity(zone.entityId), now: Date())
     }
 
     // MARK: Resume
@@ -255,59 +255,6 @@ struct MusicSectionHeader: View {
         Text(title.uppercased())
             .font(.caption.weight(.semibold))
             .foregroundStyle(onArtwork ? AnyShapeStyle(.white.opacity(0.65)) : AnyShapeStyle(.secondary))
-    }
-}
-
-/// A zone playing on its own while the account plays elsewhere (or not at
-/// all): small, with its own play/pause.
-struct OtherZoneRow: View {
-    let zone: MusicZone
-    let onArtwork: Bool
-
-    @EnvironmentObject private var haClient: HAWebSocketClient
-
-    private var entity: HAEntityState? { haClient.entity(zone.entityId) }
-    private var isPlaying: Bool { entity?.state == "playing" }
-
-    private var detail: String {
-        let title = entity?.attributeString("media_title")
-        let artist = entity?.attributeString("media_artist")
-        let what = [title, artist].compactMap { $0 }.joined(separator: " · ")
-        if !what.isEmpty { return what }
-        return isPlaying ? "Playing" : "Paused"
-    }
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: zone.icon)
-                .frame(width: 24)
-                .foregroundStyle(onArtwork ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(Color.accentColor))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(zone.displayName)
-                    .font(.subheadline.weight(.semibold))
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            Button {
-                lightTapHaptic()
-                haClient.mediaPlayPause(zone.entityId)
-            } label: {
-                Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                    .font(.body)
-                    .frame(width: 36, height: 36)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(PressFeedbackIconButtonStyle())
-            .accessibilityLabel(isPlaying ? "Pause \(zone.displayName)" : "Play \(zone.displayName)")
-        }
-        .foregroundStyle(.primary)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .accessibilityElement(children: .contain)
     }
 }
 

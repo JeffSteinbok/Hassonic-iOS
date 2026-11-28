@@ -2,8 +2,7 @@ import XCTest
 @testable import Hassonic
 
 /// The Music tab's two layouts: which one the state asks for, holding still
-/// under a finger, what else is playing, and which speaker the start layout
-/// offers first.
+/// under a finger, and which speaker the start layout offers first.
 final class MusicTabLayoutTests: XCTestCase {
     private func zone(_ id: String, source: String? = nil, kind: MusicZone.Kind = .speaker,
                       members: [String] = [], enabled: Bool = true) -> MusicZone {
@@ -20,9 +19,33 @@ final class MusicTabLayoutTests: XCTestCase {
 
     // MARK: - Wanted layout
 
-    func testPlayingOrPausedWantsThePlayingLayout() {
-        XCTAssertEqual(MusicTabLayout.wanted(hasMedia: true), .playing)
-        XCTAssertEqual(MusicTabLayout.wanted(hasMedia: false), .start)
+    func testOnlyReallyPlayingWantsThePlayingLayout() {
+        XCTAssertEqual(MusicTabLayout.wanted(live: true), .playing)
+        XCTAssertEqual(MusicTabLayout.wanted(live: false), .start)
+    }
+
+    private func player(_ state: String, changed ago: TimeInterval) -> HAEntityState {
+        HAEntityState(entityId: "media_player.spotify", state: state,
+                      attributes: ["media_title": .string("Song")],
+                      lastChanged: ISO8601DateFormatter().string(from: Date().addingTimeInterval(-ago)))
+    }
+
+    private func wanted(_ entity: HAEntityState) -> MusicTabMode {
+        MusicTabLayout.wanted(live: ZonesActivityLifecycle.isLive(entity, now: Date()))
+    }
+
+    func testPlayingShowsThePlayingLayout() {
+        XCTAssertEqual(wanted(player("playing", changed: 5 * 60 * 60)), .playing)
+    }
+
+    func testAQuickPauseKeepsThePlayingLayout() {
+        XCTAssertEqual(wanted(player("paused", changed: 20)), .playing)
+    }
+
+    /// An Echo left paused for hours with an old track loaded mustn't hold
+    /// the tab in the playing layout.
+    func testAStalePauseShowsTheStartLayout() {
+        XCTAssertEqual(wanted(player("paused", changed: 3 * 60 * 60)), .start)
     }
 
     // MARK: - Latch
@@ -60,44 +83,6 @@ final class MusicTabLayoutTests: XCTestCase {
         latch.want(.start)
         XCTAssertFalse(latch.hold(false))
         XCTAssertEqual(latch.shown, .start)
-    }
-
-    // MARK: - Other zones playing
-
-    private func others(active: MusicZone?, playing: Set<String>) -> [String] {
-        MusicTabLayout.otherPlaying(zones: zones, active: active) { playing.contains($0) }.map(\.entityId)
-    }
-
-    func testNothingElsePlaying() {
-        XCTAssertEqual(others(active: kitchen, playing: ["kitchen"]), [])
-    }
-
-    func testASpeakerPlayingOnItsOwnIsListed() {
-        XCTAssertEqual(others(active: kitchen, playing: ["kitchen", "office"]), ["office"])
-    }
-
-    func testTheActiveGroupsMembersArentListed() {
-        XCTAssertEqual(others(active: downstairs, playing: ["downstairs", "kitchen", "living", "patio"]), ["patio"])
-    }
-
-    func testAPlayingGroupStandsForItsMembers() {
-        XCTAssertEqual(others(active: office, playing: ["office", "downstairs", "kitchen", "living"]), ["downstairs"])
-    }
-
-    func testAGroupSharingASpeakerWithTheActiveZoneIsLeftOut() {
-        // Kitchen is playing the account; the group reports playing because
-        // its member is.
-        XCTAssertEqual(others(active: kitchen, playing: ["kitchen", "downstairs", "living"]), ["living"])
-    }
-
-    func testWithNothingOnTheAccountEveryPlayingZoneIsElsewhere() {
-        XCTAssertEqual(others(active: nil, playing: ["kitchen", "patio"]), ["kitchen", "patio"])
-    }
-
-    func testDisabledZonesArentListed() {
-        let hidden = zone("garage", enabled: false)
-        let listed = MusicTabLayout.otherPlaying(zones: [kitchen, hidden], active: nil) { _ in true }
-        XCTAssertEqual(listed.map(\.entityId), ["kitchen"])
     }
 
     // MARK: - Default speaker

@@ -59,4 +59,20 @@ enum ZonesActivityLifecycle {
             return deadline > now ? .keepUntil(deadline) : .end
         }
     }
+
+    /// The app's one "is it really playing" rule, shared by the Live Activity
+    /// and the Music tab: playing, or paused less than `pauseGrace` ago.
+    static func isLive(_ entity: HAEntityState?, now: Date) -> Bool {
+        liveUntil(entity, now: now) != nil
+    }
+
+    /// When `entity` stops counting as live: nil if it already doesn't,
+    /// `.distantFuture` while it's playing, the grace deadline while paused.
+    static func liveUntil(_ entity: HAEntityState?, now: Date) -> Date? {
+        switch decision(playback(of: entity), notPlayingSince: notPlayingSince(entity, fallback: now), now: now) {
+        case .keep: return .distantFuture
+        case .keepUntil(let deadline): return deadline
+        case .end: return nil
+        }
+    }
 }

@@ -89,4 +89,35 @@ final class ZonesActivityLifecycleTests: XCTestCase {
         let future = Lifecycle.notPlayingSince(entity("paused", lastChanged: "2099-01-01T00:00:00+00:00"), fallback: now)
         XCTAssertEqual(future, now)
     }
+
+    // MARK: - Really playing (shared with the Music tab)
+
+    private func stamp(_ date: Date) -> String {
+        ISO8601DateFormatter().string(from: date)
+    }
+
+    func testPlayingIsLiveWithNoDeadline() {
+        XCTAssertTrue(Lifecycle.isLive(entity("playing"), now: now))
+        XCTAssertEqual(Lifecycle.liveUntil(entity("playing"), now: now), .distantFuture)
+    }
+
+    func testAQuickPauseStaysLiveUntilTheGraceRunsOut() {
+        let pausedAt = now.addingTimeInterval(-30)
+        let paused = entity("paused", lastChanged: stamp(pausedAt))
+        XCTAssertTrue(Lifecycle.isLive(paused, now: now))
+        XCTAssertEqual(Lifecycle.liveUntil(paused, now: now)!.timeIntervalSince(pausedAt), Lifecycle.pauseGrace, accuracy: 1)
+    }
+
+    /// An Echo left paused for hours with an old track loaded isn't playing.
+    func testALongPauseIsntLive() {
+        let paused = entity("paused", lastChanged: stamp(now.addingTimeInterval(-3 * 60 * 60)))
+        XCTAssertFalse(Lifecycle.isLive(paused, now: now))
+        XCTAssertNil(Lifecycle.liveUntil(paused, now: now))
+    }
+
+    func testNothingLoadedIsntLive() {
+        XCTAssertFalse(Lifecycle.isLive(entity("paused", title: nil), now: now))
+        XCTAssertFalse(Lifecycle.isLive(entity("off"), now: now))
+        XCTAssertFalse(Lifecycle.isLive(nil, now: now))
+    }
 }
