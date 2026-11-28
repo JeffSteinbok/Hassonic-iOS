@@ -254,11 +254,19 @@ enum TVRemoteAction: Equatable {
     /// `remote.send_command` with `key`, turning the TV on first the same
     /// way: an app tile that's a key, e.g. `KEY_HDMI2` for one input.
     case openAppKey(mediaPlayer: String, remote: String, key: String, powerScript: String?)
+    /// `script.turn_on` for `script`, turning the TV on first the same way:
+    /// an app tile that's a script, e.g. one that blasts the TV's IR code
+    /// for one HDMI port.
+    case openAppScript(mediaPlayer: String, script: String, powerScript: String?)
+    /// `media_player.play_media` with type `app` and the app's ID, turning
+    /// the TV on first the same way: for an app whose `source` name the
+    /// integration maps to the wrong app.
+    case openAppId(mediaPlayer: String, appId: String, powerScript: String?)
 
     /// Opening an app: it may have to wait for the TV to turn on.
     var wakesTV: Bool {
         switch self {
-        case .openApp, .openAppKey: return true
+        case .openApp, .openAppKey, .openAppScript, .openAppId: return true
         default: return false
         }
     }
@@ -275,7 +283,8 @@ enum TVRemoteAction: Equatable {
 /// A TV with a media player can also have `apps`, a page of tiles beside the
 /// box's keys that each open one: `{ name: Netflix, color: "#E50914",
 /// image: /local/apps/netflix.png }`, `{ name: Max, source: HBO Max }`, or
-/// `{ name: Xfinity, key: KEY_HDMI2 }` for the box's input.
+/// `{ name: Xfinity, source: HDMI, script: script.tv_hdmi1 }` for the box's
+/// input.
 struct DashboardTVRemoteConfiguration: Decodable, Equatable {
     struct Device: Decodable, Equatable {
         let kind: TVRemoteDeviceKind
@@ -302,9 +311,10 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
 
     /// An app on the TV's apps page, opened through its media player's
     /// `select_source`. A source that's an input (`HDMI`) switches to it
-    /// instead, e.g. to the box; so does a `key` like `KEY_HDMI2`, which
-    /// picks one port where Samsung's generic `HDMI` source steps to the
-    /// next.
+    /// instead, e.g. to the box. Samsung's generic `HDMI` source steps to the
+    /// next port, so to pick one a tile can run a `script` (say, one that
+    /// sends the TV's IR code for that port) or send a `key` like
+    /// `KEY_HDMI2`, which some TVs ignore.
     struct TVApp: Decodable, Equatable, Identifiable {
         /// The tile's label, and what Siri and the Lock Screen call it.
         let name: String
@@ -314,6 +324,14 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
         /// e.g. `KEY_HDMI2`. Wins over `source`, which can stay for builds
         /// that predate keys.
         var key: String?
+        /// A `script.*` to run instead, e.g. one that sends the TV's IR code
+        /// for one HDMI port. Wins over `key` and `source`, which can stay
+        /// for builds that predate scripts.
+        var script: String?
+        /// The TV's own ID for the app (a Tizen app ID on Samsung), opened
+        /// with `media_player.play_media` type `app`. Wins over `key` and
+        /// `source`, which can stay for builds that predate it.
+        var appId: String?
         /// The tile's brand colour, `#RRGGBB`.
         var color: String?
         /// A logo for the tile, a Home Assistant path like
@@ -337,6 +355,18 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
         func opensInput(on kind: TVRemoteDeviceKind) -> Bool {
             if let tvKey { return kind.isInputKey(tvKey) }
             return tvSource.map(kind.isInput) ?? false
+        }
+
+        /// The script it runs, if it's a script.
+        var tvScript: String? {
+            let script = (self.script ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return script.isEmpty ? nil : script
+        }
+
+        /// The app ID it opens, if it has one.
+        var tvAppId: String? {
+            let id = (self.appId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return id.isEmpty ? nil : id
         }
 
         /// The key it sends, if it's a key.
@@ -473,6 +503,12 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
 
     func appActions(_ app: TVApp) -> [TVRemoteAction] {
         guard let tv, let mediaPlayer = tv.mediaPlayer else { return [] }
+        if let script = app.tvScript {
+            return [.openAppScript(mediaPlayer: mediaPlayer, script: script, powerScript: tv.power)]
+        }
+        if let appId = app.tvAppId {
+            return [.openAppId(mediaPlayer: mediaPlayer, appId: appId, powerScript: tv.power)]
+        }
         if let key = app.tvKey {
             return [.openAppKey(mediaPlayer: mediaPlayer, remote: tv.remote, key: key, powerScript: tv.power)]
         }

@@ -80,6 +80,10 @@ enum DashboardCardActionRouter {
                 await openApp(source, on: mediaPlayer, powerScript: powerScript, client: client)
             case .openAppKey(let mediaPlayer, let remote, let key, let powerScript):
                 await openAppKey(key, remote: remote, on: mediaPlayer, powerScript: powerScript, client: client)
+            case .openAppScript(let mediaPlayer, let script, let powerScript):
+                await openAppScript(script, on: mediaPlayer, powerScript: powerScript, client: client)
+            case .openAppId(let mediaPlayer, let appId, let powerScript):
+                await openAppId(appId, on: mediaPlayer, powerScript: powerScript, client: client)
             default:
                 send(action, client: client)
             }
@@ -108,6 +112,24 @@ enum DashboardCardActionRouter {
     ) async {
         await wakeTV(mediaPlayer, powerScript: powerScript, client: client, sleep: sleep)
         client.remoteSendCommand(remote, command: key)
+    }
+
+    /// Runs `script`, turning the TV on first if it's off.
+    static func openAppScript<Client: HAClientProtocol>(
+        _ script: String, on mediaPlayer: String, powerScript: String?, client: Client,
+        sleep: (Duration) async -> Void = { try? await Task.sleep(for: $0) }
+    ) async {
+        await wakeTV(mediaPlayer, powerScript: powerScript, client: client, sleep: sleep)
+        client.runScript(script)
+    }
+
+    /// Opens the app with ID `appId`, turning the TV on first if it's off.
+    static func openAppId<Client: HAClientProtocol>(
+        _ appId: String, on mediaPlayer: String, powerScript: String?, client: Client,
+        sleep: (Duration) async -> Void = { try? await Task.sleep(for: $0) }
+    ) async {
+        await wakeTV(mediaPlayer, powerScript: powerScript, client: client, sleep: sleep)
+        client.playMedia(mediaPlayer, contentType: "app", contentId: appId)
     }
 
     /// Turns the TV on if it's off, and waits for it to say so.
@@ -151,6 +173,10 @@ enum DashboardCardActionRouter {
             client.selectSource(mediaPlayer, source: source)
         case .openAppKey(_, let remote, let key, _):
             client.remoteSendCommand(remote, command: key)
+        case .openAppScript(_, let script, _):
+            client.runScript(script)
+        case .openAppId(let mediaPlayer, let appId, _):
+            client.playMedia(mediaPlayer, contentType: "app", contentId: appId)
         }
     }
 
