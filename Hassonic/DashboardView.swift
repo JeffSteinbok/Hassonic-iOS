@@ -222,6 +222,8 @@ private struct DashboardCardView: View {
                 configuration: card,
                 tvApp: tvApp(card),
                 tvSource: card.tv?.mediaPlayer.flatMap { haClient.entity($0)?.attributeString("source") },
+                tvAppId: card.tv?.mediaPlayer.flatMap { haClient.entity($0)?.attributeString("app_id") },
+                tvUpdated: card.tv?.mediaPlayer.flatMap { haClient.entity($0)?.lastUpdated },
                 tvIsOff: card.tvIsOff(mediaPlayerState: card.tv?.mediaPlayer.flatMap { haClient.entity($0)?.state }),
                 refreshTV: {
                     guard let player = card.tv?.mediaPlayer else { return }
@@ -232,6 +234,15 @@ private struct DashboardCardView: View {
                 perform: { DashboardCardActionRouter.perform($0, client: haClient) }
             )
             .padding(.horizontal)
+            #if DEBUG && targetEnvironment(simulator)
+            .task {
+                // Demo: the TV reports a source a moment after the tap.
+                guard DemoMode.openTVApp != nil, let report = DemoMode.tvReport,
+                      let player = card.tv?.mediaPlayer else { return }
+                try? await Task.sleep(for: .seconds(report.after))
+                haClient.demoSetAttribute(player, "source", to: report.source)
+            }
+            #endif
 
         case .thermostat(let card):
             let entity = haClient.entity(card.entity)

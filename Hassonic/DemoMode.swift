@@ -54,6 +54,21 @@ enum DemoMode {
         ProcessInfo.processInfo.environment["HASSONIC_DEMO_START_VOLUME"]
     }
 
+    /// HASSONIC_DEMO_OPEN_APP: a TV app tile to tap once the remote shows,
+    /// for the switching screenshots.
+    static var openTVApp: String? {
+        ProcessInfo.processInfo.environment["HASSONIC_DEMO_OPEN_APP"]
+    }
+
+    /// HASSONIC_DEMO_TV_REPORTS: `<source>@<seconds>`, what the TV reports
+    /// that long after the tap, e.g. `Prime Video@3` for the app landing or
+    /// `Netflix@3` for it staying put. Unset, it reports nothing.
+    static var tvReport: (source: String, after: Double)? {
+        guard let value = ProcessInfo.processInfo.environment["HASSONIC_DEMO_TV_REPORTS"],
+              let at = value.lastIndex(of: "@"), let after = Double(value[value.index(after: at)...]) else { return nil }
+        return (String(value[..<at]), after)
+    }
+
     private static let decoder: JSONDecoder = {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
