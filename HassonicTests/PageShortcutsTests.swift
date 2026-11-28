@@ -59,5 +59,22 @@ final class PageShortcutsTests: XCTestCase {
         XCTAssertEqual(apps.map(\.source), ["Netflix", "HDMI"])
         XCTAssertEqual(apps[0].actions, [.openApp(mediaPlayer: "media_player.tv", source: "Netflix", powerScript: "script.tv_power")])
     }
+
+    func testATVAppThatsAKeySendsIt_andOldSavedAppsStillDecode() throws {
+        var tv = DashboardTVRemoteConfiguration.Device(kind: .samsung, remote: "remote.tv", mediaPlayer: "media_player.tv", power: "script.tv_power")
+        tv.apps = [.init(name: "Xfinity", source: "HDMI", key: "KEY_HDMI2")]
+        let page = DashboardPageConfiguration(id: "remote", title: "Remote", systemIcon: "tv",
+                                              sections: [DashboardSectionConfiguration(title: nil, cards: [.tvRemote(.init(title: "Family Room", tv: tv))])])
+        let app = try XCTUnwrap(TVAppEntity.all(in: [page]).first)
+        XCTAssertEqual(app.systemImage, "tv.inset.filled")
+        XCTAssertEqual(app.actions, [.openAppKey(mediaPlayer: "media_player.tv", remote: "remote.tv", key: "KEY_HDMI2", powerScript: "script.tv_power")])
+        let decoded = try JSONDecoder().decode(TVAppEntity.self, from: JSONEncoder().encode(app))
+        XCTAssertEqual(decoded.actions, app.actions)
+
+        // Saved by a build before keys: no key or remote.
+        let old = #"{"id":"media_player.tv/Xfinity","name":"Xfinity","tvName":"Family Room TV","systemImage":"tv.inset.filled","mediaPlayer":"media_player.tv","source":"HDMI"}"#
+        let saved = try JSONDecoder().decode(TVAppEntity.self, from: Data(old.utf8))
+        XCTAssertEqual(saved.actions, [.openApp(mediaPlayer: "media_player.tv", source: "HDMI", powerScript: nil)])
+    }
 }
 
