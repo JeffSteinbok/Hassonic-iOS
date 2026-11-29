@@ -33,7 +33,7 @@ struct NoDashboardView: View {
                         step(1, "Make a starter dashboard below. It lists your own lights, thermostats, covers, people and speakers.")
                         step(2, "In Home Assistant, open your config folder with the File editor, Studio Code Server or Samba add-on.")
                         step(3, "Make a folder called **www** next to configuration.yaml if there isn't one, then restart Home Assistant (it only serves www folders it saw at startup).")
-                        step(4, "Save the starter there as **\(fileName)**, then tap Check Again.")
+                        step(4, "Save the starter as **/config/www/\(fileName)**, making its folder if needed, then tap Check Again.")
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -139,7 +139,7 @@ struct StarterConfigView: View {
                 } header: {
                     Text("Found on your Home Assistant")
                 } footer: {
-                    Text("Save it as \(fileName) in the www folder next to configuration.yaml. Home Assistant serves it to the app at /local/\(fileName).")
+                    Text("Save it as /config/www/\(fileName), making its folder if needed. Home Assistant serves it to the app at /local/\(fileName).")
                 }
 
                 Section {

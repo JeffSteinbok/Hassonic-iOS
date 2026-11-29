@@ -8,7 +8,7 @@ import Foundation
 /// an install that never touched them keeps following the build.
 enum ServerSettings {
     static var defaultDashboardFile: String {
-        Bundle.main.object(forInfoDictionaryKey: "ConfigFileName") as? String ?? "hassonic.yaml"
+        Bundle.main.object(forInfoDictionaryKey: "ConfigFileName") as? String ?? "hassonic/dashboard.yaml"
     }
 
     static var defaultOAuthClientID: String {
@@ -27,13 +27,14 @@ enum ServerSettings {
     }
 
     /// What someone typed as the dashboard file, as a path under `/local/`:
-    /// trimmed, without a leading `/local/` or `www/` (people copy either),
+    /// trimmed, without a leading `/local/`, `www/` or `/config/www/` (people
+    /// copy any of them),
     /// and with `.yaml` added when there's no `.yaml` or `.yml`. Nil for
     /// nothing, or for a path that would leave the www folder.
     static func normalizedDashboardFile(_ input: String) -> String? {
         var name = input.trimmingCharacters(in: .whitespacesAndNewlines)
         while name.hasPrefix("/") { name.removeFirst() }
-        for prefix in ["local/", "www/"] where name.lowercased().hasPrefix(prefix) {
+        for prefix in ["config/www/", "local/", "www/"] where name.lowercased().hasPrefix(prefix) {
             name.removeFirst(prefix.count)
         }
         guard !name.isEmpty, !name.hasSuffix("/"),

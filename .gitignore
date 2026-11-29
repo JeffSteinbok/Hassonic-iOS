@@ -31,3 +31,7 @@ docs/home-assistant-entities.json
 # beside the code for the scripts in scripts/
 /*.yaml
 !/project.yml
+# ...or in a folder of their own, as Home Assistant serves them
+# (<folder>/dashboard.yaml, linked in by a household repo)
+/*/dashboard.yaml
+/*/dashboard-dev.yaml

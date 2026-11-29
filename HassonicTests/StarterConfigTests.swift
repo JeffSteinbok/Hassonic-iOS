@@ -83,8 +83,21 @@ final class StarterConfigTests: XCTestCase {
 
     func testTheHeaderNamesTheFile() {
         let yaml = StarterConfig.make(from: household, fileName: "myhome.yaml").yaml
-        XCTAssertTrue(yaml.contains("Save it as myhome.yaml"))
+        XCTAssertTrue(yaml.contains("Save it as /config/www/myhome.yaml"))
         XCTAssertTrue(yaml.contains("/local/myhome.yaml"))
+    }
+
+    func testAFileInAFolderPointsPicturesBesideIt() {
+        let yaml = StarterConfig.make(from: [], fileName: "hassonic/dashboard.yaml").yaml
+        XCTAssertTrue(yaml.contains("Save it as /config/www/hassonic/dashboard.yaml"))
+        XCTAssertTrue(yaml.contains("/local/hassonic/dashboard.yaml"))
+        XCTAssertTrue(yaml.contains("/config/www/hassonic/rooms/"))
+        XCTAssertTrue(yaml.contains("/local/hassonic/rooms/<file>"))
+    }
+
+    func testAPlainFileSaysNothingAboutAFolder() {
+        let yaml = StarterConfig.make(from: [], fileName: "myhome.yaml").yaml
+        XCTAssertFalse(yaml.contains("/rooms/"))
     }
 
     func testTheSummaryCountsWhatWentIn() {

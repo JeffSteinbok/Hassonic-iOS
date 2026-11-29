@@ -3,7 +3,7 @@
 # This is a minimal EXAMPLE, deliberately not any real household: it is what
 # the app falls back to when the Home Assistant copy can't be fetched, so
 # shipping one person's entities here would make their setup everyone's
-# default. Put the real thing at /local/hassonic.yaml on Home Assistant.
+# default. Put the real thing at /config/www/hassonic/dashboard.yaml on Home Assistant.
 #
 # See docs/dashboard/README.md.
 

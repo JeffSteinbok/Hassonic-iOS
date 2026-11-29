@@ -190,7 +190,7 @@ struct ContentView: View {
                     Text("Connect to Home Assistant")
                 } footer: {
                     if normalizedDashboardFile == nil {
-                        Text("Enter a file name in your Home Assistant www folder, such as \(ServerSettings.defaultDashboardFile).")
+                        Text("Enter a file in your Home Assistant www folder, such as \(ServerSettings.defaultDashboardFile).")
                             .foregroundStyle(.red)
                     } else {
                         Text("\(AppIdentity.name) reads your dashboard from /local/\(normalizedDashboardFile ?? ""), which is the www folder in your Home Assistant config.")

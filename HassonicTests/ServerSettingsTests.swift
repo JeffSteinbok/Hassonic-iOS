@@ -22,6 +22,9 @@ final class ServerSettingsTests: XCTestCase {
 
     func testDashboardFileAllowsASubfolder() {
         XCTAssertEqual(ServerSettings.normalizedDashboardFile("dashboards/phone"), "dashboards/phone.yaml")
+        XCTAssertEqual(ServerSettings.normalizedDashboardFile("hassonic/dashboard.yaml"), "hassonic/dashboard.yaml")
+        XCTAssertEqual(ServerSettings.normalizedDashboardFile("/config/www/hassonic/dashboard.yaml"), "hassonic/dashboard.yaml")
+        XCTAssertEqual(ServerSettings.normalizedDashboardFile("/local/hassonic/dashboard"), "hassonic/dashboard.yaml")
     }
 
     func testDashboardFileRejectsNothingAndPathsOutOfWww() {
