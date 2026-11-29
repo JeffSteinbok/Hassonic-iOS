@@ -1,0 +1,38 @@
+name: Website
+
+# docs/ is the GitHub Pages site (main branch, /docs folder), and its front
+# page is Hassonic's live sign-in client ID. This builds it the way Pages does
+# and fails if the sign-in tag is missing, so a site change can't break login.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "scripts/check_site.py", ".github/workflows/pages.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["docs/**", "scripts/check_site.py", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The sign-in tag is in the source page
+        run: python3 scripts/check_site.py docs/index.html
+
+      # The same builder GitHub Pages uses for a branch/folder site.
+      - name: Build the site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+
+      - name: The sign-in tag is in the built page, and every page built
+        run: python3 scripts/check_site.py _site --built
+
+      - name: Upload the built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site

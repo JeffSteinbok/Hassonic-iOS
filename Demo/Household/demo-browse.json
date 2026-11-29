@@ -117,7 +117,7 @@
   "media_class": "directory",
   "media_content_id": "library",
   "media_content_type": "spotify://library",
-  "title": "Spotify"
+  "title": "Library"
  },
  "current_user_followed_artists": {
   "can_expand": true,

@@ -307,6 +307,10 @@ struct DashboardTVRemoteConfiguration: Decodable, Equatable {
         var apps: [TVApp]?
 
         var displayName: String { name ?? kind.displayName }
+
+        /// The box remote's menu key, which the real remote labels with the
+        /// brand: just "Menu" once the panel has a name of its own.
+        var menuKeyLabel: String { name == nil ? kind.displayName : "Menu" }
     }
 
     /// An app on the TV's apps page, opened through its media player's

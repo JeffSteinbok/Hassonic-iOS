@@ -27,8 +27,30 @@ final class DemoModeTests: XCTestCase {
         let yaml = try bundled("demo-config.yaml")
         XCTAssertFalse(yaml.contains("logoAsset"))
         XCTAssertFalse(yaml.contains("image: /local"), "a logo would be fetched from a server")
-        for brand in ["Netflix", "Hulu", "HBO", "Prime Video"] {
+        for brand in ["Netflix", "Hulu", "HBO", "Prime Video", "Spotify"] {
             XCTAssertFalse(yaml.contains(brand), brand)
+        }
+        // What the screens show: the remotes' panels and menu key, and the
+        // music provider, in plain words.
+        let configuration = try AppConfigurationParser.parse(yaml)
+        let remotes = configuration.dashboard.pages.flatMap(\.sections).flatMap(\.cards).compactMap { card -> DashboardTVRemoteConfiguration? in
+            if case .tvRemote(let remote) = card { return remote }
+            return nil
+        }
+        XCTAssertFalse(remotes.isEmpty)
+        for remote in remotes {
+            XCTAssertEqual(remote.tv?.displayName, "TV")
+            XCTAssertEqual(remote.box?.displayName, "Cable box")
+            XCTAssertEqual(remote.box?.menuKeyLabel, "Menu")
+        }
+        XCTAssertEqual(configuration.media.provider?.name, "Music service")
+        XCTAssertNil(configuration.media.provider?.urlScheme)
+    }
+
+    func testTheMusicLibraryCarriesNoBrand() throws {
+        for name in ["demo-browse.json", "demo-entities.json"] {
+            let text = try bundled(name).replacingOccurrences(of: "spotify://", with: "").replacingOccurrences(of: "media_player.spotify", with: "")
+            XCTAssertFalse(text.localizedCaseInsensitiveContains("spotify"), name)
         }
     }
 

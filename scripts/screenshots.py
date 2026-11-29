@@ -127,7 +127,7 @@ def entities(now: datetime, album_art: str) -> list:
         state("remote.family_room_tv", "on", {"friendly_name": "Family Room TV"}),
         state("remote.family_room_box", "on", {"friendly_name": "Family Room Box"}),
         state("media_player.spotify_alex", "playing", {
-            "friendly_name": "Spotify Alex", "source": "Kitchen",
+            "friendly_name": "Alex's Music", "source": "Kitchen",
             "source_list": ["Kitchen", "Living Room", "Office", "Patio", "Downstairs"],
             "media_title": "Golden Hour", "media_artist": "The Lanterns", "media_album_name": "Long Light",
             "media_content_id": "demo:track:1", "entity_picture": album_art,
@@ -323,7 +323,7 @@ def browse(demo: Path) -> dict:
             node["thumbnail"] = path.as_uri()
         return node
 
-    root = {"title": "Spotify", "media_class": "directory", "media_content_type": "spotify://library",
+    root = {"title": "Library", "media_class": "directory", "media_content_type": "spotify://library",
             "media_content_id": "library", "can_play": False, "can_expand": True, "children": [
                 folder("current_user_playlists", "Playlists", "playlist"),
                 folder("current_user_followed_artists", "Artists", "artist"),

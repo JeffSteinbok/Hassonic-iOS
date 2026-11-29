@@ -144,7 +144,10 @@ app's return address, `hassonic://auth-callback`. That page is
 It holds no data. If you'd rather not depend on it, publish your own copy
 and enter its address under **Advanced Connection Settings → Sign-in client
 ID** (saved with the server; log in again after changing it), or set
-`HA_OAUTH_CLIENT_ID` to make it your build's default.
+`HA_OAUTH_CLIENT_ID` to make it your build's default. [Hosting your own
+sign-in page](https://jeffsteinbok.github.io/Hassonic-iOS/sign-in-page.html)
+explains the tag. The site is `docs/` on main (GitHub Pages), and the
+**Website** check fails any change that drops the tag from its front page.
 
 ### 4. Add your config
 
@@ -268,6 +271,7 @@ they're current.
 | `scripts/add_app_icon.py` | Adds an alternate app icon to the in-app picker. |
 | `scripts/screenshots.py` | Retakes the README screenshots. |
 | `scripts/demo_household.py` | Rewrites the demo household the app bundles (`--check` to compare). |
+| `scripts/check_site.py` | Checks the website's front page still carries the sign-in tag (CI runs it). |
 | `scripts/testflight.sh` | Archives a Release build and uploads it to TestFlight with your `Local.xcconfig`. |
 
 ---

@@ -1,0 +1,14 @@
+# GitHub Pages (main branch, /docs folder) builds this site with Jekyll.
+# index.html is the landing page and the app's sign-in client ID page, served
+# as is; every Markdown page here uses _layouts/default.html.
+title: Hassonic
+description: An unofficial, native iPhone app for Home Assistant.
+markdown: kramdown
+exclude:
+  - home-assistant-entities.json
+  - watch/render.sh
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
