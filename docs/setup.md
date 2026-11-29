@@ -8,22 +8,34 @@ description: Install Hassonic, connect it to your Home Assistant and give it a d
 Hassonic needs two things: a Home Assistant your iPhone can reach, and a
 dashboard file on it that says what to show. This takes about ten minutes.
 
+## What you need
+
+**To use the app as it is:** an iPhone on iOS 26 or later, a Home Assistant
+it can reach, and a `hassonic` folder with your dashboard in Home Assistant's
+`/config/www`.
+The app writes a starter dashboard from your own devices. No Mac, Xcode or
+developer account.
+
+**For a fully customized build** with your own name, icon and app ID, start
+from the [Hassonic Household Template](https://github.com/JeffSteinbok/Hassonic-Household-Template#readme); its README lists what
+you'll need. Then come back here at step 2.
+
 > **Just looking?** Open the app and tap **Try the Demo** on the welcome
 > screen. It shows a made-up home, works offline, and **Exit Demo** takes you
 > back.
 
 ## 1. Install
 
-Hassonic runs on iPhone with iOS 26 or later. It's coming to the App Store;
-until then you can [build your own](https://github.com/JeffSteinbok/Hassonic-Household-Template#readme) with Xcode.
+Install **Hassonic** on an iPhone with iOS 26 or later. It's coming to the
+App Store.
 
 ## 2. Connect to Home Assistant
 
 1. Open Hassonic and tap **Get Started**.
 2. Enter your Home Assistant's address, the one you use in a browser, such as
    `https://home.example.com` or your Home Assistant Cloud address.
-3. Leave **Dashboard file** as `hassonic.yaml` unless you want another name
-   (see step 3).
+3. Leave **Dashboard file** as `hassonic/dashboard.yaml` unless you keep it
+   somewhere else (see step 3).
 4. Tap **Log in with Home Assistant** and sign in on your Home Assistant's own
    page. Hassonic never sees your password; it keeps the tokens Home Assistant
    gives it in the iOS Keychain and renews them itself.
@@ -38,8 +50,20 @@ Under **Advanced Connection Settings**:
 ## 3. Give it a dashboard {#dashboard}
 
 Hassonic shows what one YAML file on your Home Assistant says: the pages,
-cards, rooms and speakers. Until that file exists, the app shows **No
-dashboard found** with these steps.
+cards, rooms and speakers. It lives in one folder, `hassonic`, inside Home
+Assistant's `www` folder, beside your room pictures and TV app logos:
+
+```
+/config/www/hassonic/
+├── dashboard.yaml
+├── rooms/
+└── apps/
+```
+
+Already have a `hassonic` folder, say from the
+[household template](https://github.com/JeffSteinbok/Hassonic-Household-Template#readme)?
+**Copy it into `/config/www/`** and skip to step 5. Otherwise, until the
+file exists, the app shows **No dashboard found** with these steps.
 
 1. **Make a starter.** Tap **Make a Starter Dashboard**. Hassonic writes one
    from your Home Assistant: thermostats, lights and covers on a Home page,
@@ -52,11 +76,15 @@ dashboard found** with these steps.
 3. **Make a `www` folder** next to `configuration.yaml` if there isn't one,
    then **restart Home Assistant** (Settings → System → Restart). It only
    serves a `www` folder that existed when it started.
-4. **Save the file** in `www` as `hassonic.yaml`, or whatever **Dashboard
-   file** says.
-5. **Check it's served:** `https://<your-home-assistant>/local/hassonic.yaml`
+4. **Save the file** as `www/hassonic/dashboard.yaml`, or wherever
+   **Dashboard file** says.
+5. **Check it's served:** `https://<your-home-assistant>/local/hassonic/dashboard.yaml`
    should show the YAML in a browser.
 6. In Hassonic, tap **Check Again**, or pull down on any page.
+
+Room pictures go in `www/hassonic/rooms/` and are written
+`/local/hassonic/rooms/<file>` in the dashboard; TV app logos go in
+`www/hassonic/apps/`, written `/local/hassonic/apps/<file>`.
 
 From then on, edit the file and pull down in the app. If a change has a
 mistake, Hassonic keeps the last good version and names the line that's wrong.

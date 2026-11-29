@@ -4,7 +4,7 @@ What your cameras saw, from [LLM Vision](https://github.com/valentinfrlch/ha-llm
 its timeline of events, with each event's picture and summary, day by day.
 Tap an event for its detail.
 
-![The alarm and the camera timeline](../../images/security.png)
+<img src="../images/llm_vision_timeline.png" width="300" alt="The camera timeline: a row of days, then today's events">
 
 ## Fields
 
@@ -22,6 +22,15 @@ It takes no entity.
   title: Security History
 ```
 
+## From a real setup
+
+From the [full household example](https://github.com/JeffSteinbok/Hassonic-Household-Template/blob/main/examples/full-household/dashboard.yaml), a real dashboard, anonymized:
+
+```yaml
+- type: llm_vision_timeline
+  title: Security History
+```
+
 ## Notes
 
 - Needs the LLM Vision custom integration with its timeline turned on. The app
@@ -32,4 +41,7 @@ It takes no entity.
 - It has its own refresh, and opens each event for its detail. Without LLM
   Vision installed the card says so; the rest of the dashboard is unaffected.
 
-[Back to the dashboard reference](../README.md#card-types)
+<!-- nav -->
+---
+
+← [`alarm`](alarm.md) · [Back to index](../README.md) · [`people`](people.md) →

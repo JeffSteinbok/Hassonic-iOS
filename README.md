@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="128" height="128" alt="Hassonic icon">
+  <img src="docs/images/logo.png" width="128" height="128" alt="Hassonic logo">
 </p>
 
 <h1 align="center">Hassonic</h1>
@@ -25,10 +25,11 @@
   <img src="docs/images/remote.png" width="200" alt="Remote">
 </p>
 
-> **Hassonic isn't on the App Store.** You build it yourself with Xcode and
-> install it on your own iPhone. It's a personal project shared as source:
-> clone it, give it your own app ID, and point it at your Home Assistant.
-> The screenshots here come from a made-up demo household.
+> **Two ways to use it.** Install the public **Hassonic** app (coming to the
+> App Store) and point it at your Home Assistant: no Mac or Xcode needed. Or
+> make a fully customized build of your own, with your own name, icon and
+> app ID, from the [household template](https://github.com/JeffSteinbok/Hassonic-Household-Template).
+> The screenshots here come from the app's made-up demo household.
 
 ---
 
@@ -36,9 +37,9 @@
 
 - [What it does](#what-it-does)
 - [What you need](#what-you-need)
-- [Getting started](#getting-started) — build, sign in, add your config
+- [Getting started](#getting-started): install, sign in, add your dashboard
 - [Configuration](#configuration)
-- [Development](#development) — tests, screenshots, scripts
+- [Development](#development): build from source, tests, screenshots, scripts
 - [How it's built](#how-its-built)
 - [Limitations](#limitations)
 
@@ -46,30 +47,80 @@
 
 ## What it does
 
-| | |
-|---|---|
-| <img src="docs/images/music.png" width="220" alt="Music"> | **Music.** With nothing playing, the tab is for starting something: pick a speaker, resume the last thing, or tap a cover in Recents or Favorites. Once music plays, Now Playing leads, with every speaker's volume, other rooms playing on their own, and one row to play something else. All of it for each streaming account in the house. Pick which speaker or group plays; a group's volume moves all its speakers together. While music plays, a **Live Activity** on the Lock Screen and in the Dynamic Island shows the zone and lets you switch speakers and change the volume without opening the app. |
-| <img src="docs/images/home.png" width="220" alt="Home"> | **Pages you lay out.** Each tab is a page from your config: lights, covers, thermostats, an alarm panel, TV remotes, people. Rooms show as tiles at the top of the first page. |
-| <img src="docs/images/room.png" width="220" alt="A room"> | **Rooms.** A picture of the room with a button on each device, where it really is. Tap to toggle a light, fan or speaker; hold for brightness, speed or volume. Lights that are on glow on the floor. An oven or fridge shows its temperature on the picture, and a tap opens its modes and setpoint. Chips above show the room's sensors; buttons below set several devices at once. Swipe left or right for the next room. |
-| <img src="docs/images/remote.png" width="220" alt="Remote"> | **TV remote.** A TV and the box plugged into it, each with its own panel. Keys grey out while the TV is off, and the box's panel dims while the TV is showing one of its own apps. |
-| <img src="docs/images/people.png" width="220" alt="People"> | **People.** Everyone in the household on one map, with where they are, how far from home and since when. |
-| <img src="docs/images/history.png" width="220" alt="A person's history"> | **History.** Tap someone to see their day: the path they took on a map, and each place they stayed and for how long. Go back as many days as Home Assistant keeps. |
-| <img src="docs/images/security.png" width="220" alt="Security"> | **Security.** Arm and disarm your alarm, and, with LLM Vision, a timeline of what your cameras saw. |
+<table>
+<tr><td width="230"><img src="docs/images/music.png" width="220" alt="Music"></td><td>
+<b>Music.</b> Two layouts. With nothing playing, the tab is for starting
+something: pick a speaker, <b>Resume</b> the last thing played, or tap a cover
+in <b>Recents</b> or <b>Favorites</b>, shown whole, never cropped, or
+<b>Browse</b> the library. Once music plays, a square <b>Now Playing</b> card
+leads, with the speaker's volume, one row to play something else, and every
+speaker's volume below. All of it for each streaming account in the house;
+pick which speaker or group plays, and a group's volume moves all its speakers
+together. When music starts, any speaker the handoff turned down is put back
+where it was. A <b>Live Activity</b> on the Lock Screen and in the Dynamic
+Island lets you switch speakers and change the volume without opening the app.
+</td></tr>
+<tr><td><img src="docs/images/home.png" width="220" alt="Home"></td><td>
+<b>Pages you lay out.</b> Each tab is a page from your dashboard file: lights,
+covers, thermostats, an alarm panel, TV remotes, people. Rooms show as tiles
+at the top of the first page. Every page is also a Siri and Shortcuts action.
+</td></tr>
+<tr><td><img src="docs/images/room.png" width="220" alt="A room"></td><td>
+<b>Rooms.</b> A picture of the room with a button on each device, where it
+really is. Tap to toggle a light, fan or speaker; hold for brightness, speed
+or volume. Lights that are on glow on the floor. An oven or fridge shows its
+temperature on the picture, and a tap opens its modes and setpoint. Chips
+above show the room's sensors; buttons below set several devices at once.
+Swipe left or right for the next room, with page dots to show where you are.
+</td></tr>
+<tr><td><img src="docs/images/remote.png" width="220" alt="Remote"></td><td>
+<b>TV remote.</b> A TV and the box plugged into it, each with its own panel.
+Beside the box's keys is a page of the TV's apps as brand-coloured tiles: tap
+one and the TV turns on if it needs to and opens it. Keys grey out while the
+TV is off, and the box's panel dims while the TV is showing one of its own
+apps. An Xfinity box takes spoken commands too.
+</td></tr>
+<tr><td><img src="docs/images/people.png" width="220" alt="People"></td><td>
+<b>People.</b> Everyone in the household on one map, with where they are, how
+far from home and since when.
+</td></tr>
+<tr><td><img src="docs/images/history.png" width="220" alt="A person's history"></td><td>
+<b>History.</b> Tap someone to see their day: the path they took on a map, and
+each place they stayed and for how long. Go back as many days as Home
+Assistant keeps.
+</td></tr>
+<tr><td><img src="docs/images/security.png" width="220" alt="Security"></td><td>
+<b>Security.</b> Arm and disarm your alarm. With LLM Vision, what your cameras
+saw reads like a person's history: a row of days, then that day's events; tap
+one for its picture and swipe to the next.
+</td></tr>
+</table>
 
 Everything comes from **one YAML file on your Home Assistant**. Change it, pull
 down in the app, and it updates. A mistake in the file doesn't break the app:
 it keeps the last good version and tells you which key is wrong.
 
+No Home Assistant? Tap **Try the Demo** on the welcome screen for a made-up
+home that works offline.
+
 ---
 
 ## What you need
 
-| | |
-|---|---|
-| **Home Assistant** | Reachable from your phone. An external URL (Nabu Casa or your own) works anywhere; an optional internal URL is used whenever it answers, such as on your home Wi-Fi. |
-| **An iPhone on iOS 26 or later** | |
-| **A Mac with Xcode 26+** and [XcodeGen](https://github.com/yonaskolb/XcodeGen) | To build the app: `brew install xcodegen`. |
-| **An Apple Developer Program membership** | To install on a device. The default build has push notifications, which a free account can't sign; set `PUSH_ENABLED = NO` to leave them out. |
+**To use the app as it is** (the public Hassonic app):
+
+- **An iPhone on iOS 26 or later.**
+- **A Home Assistant your phone can reach.** An external URL (Home Assistant
+  Cloud or your own) works anywhere; an optional internal URL is used whenever
+  it answers, such as on your home Wi-Fi.
+- **A `hassonic` folder** in `/config/www` on Home Assistant, holding your
+  dashboard file and pictures. The app writes a starter dashboard from your own devices, so you don't have to start from scratch.
+
+That's all: no Mac, Xcode or developer account.
+
+**To make a fully customized build** (your own name, icon, app ID and
+household features), start from the
+[Hassonic Household Template](https://github.com/JeffSteinbok/Hassonic-Household-Template); its README lists what you'll need.
 
 Each card only needs its own integration, and a card you don't use needs
 nothing:
@@ -86,58 +137,18 @@ nothing:
 
 ## Getting started
 
-### 1. Build it
+### 1. Install
 
-```bash
-git clone https://github.com/JeffSteinbok/Hassonic-iOS.git
-cd Hassonic-iOS
-xcodegen generate          # makes Hassonic.xcodeproj from project.yml
-open Hassonic.xcodeproj
-```
+Install **Hassonic** on your iPhone. It's coming to the App Store. For a build
+of your own instead, follow the [household template](https://github.com/JeffSteinbok/Hassonic-Household-Template) and come back here
+at step 2.
 
-Run it in a simulator straight away: with no other settings it builds as
-`com.example.Hassonic`.
-
-### 2. Give it your own app ID (to run on your iPhone)
-
-Apple needs every app to have an ID that belongs to you. Building it for a
-household of your own? Start from the
-[Hassonic Household Template](https://github.com/JeffSteinbok/Hassonic-Household-Template),
-which keeps your settings, dashboard and pictures in a repo of their own and
-links them in. Otherwise, make your settings file here and fill it in:
-
-```bash
-cp Config/Local.xcconfig.example Config/Local.xcconfig
-```
-
-| Setting | What to put |
-|---|---|
-| `BUNDLE_ID_PREFIX` | Your reverse-domain prefix, e.g. `com.yourname`. The app becomes `com.yourname.Hassonic`. |
-| `DEVELOPMENT_TEAM` | Your team ID, from Xcode → Settings → Accounts. |
-| `APP_NAME` | Optional. The name under the icon; default **Hassonic**. |
-| `CONFIG_NAME` | Optional. The config file's name on Home Assistant; default `hassonic`, for `hassonic.yaml`. |
-| `APP_BUNDLE_ID` | Optional. A whole app ID, to keep an app you already have in App Store Connect. |
-| `HA_OAUTH_CLIENT_ID` | Optional. The default sign-in page (below); defaults to this repo's. |
-| `APP_URL_SCHEME` | Optional. The app's link scheme, default `hassonic`. Give a second build on the same phone its own (e.g. `myhome`), or iOS sends `hassonic://` links to either. Your sign-in page must then list `<scheme>://auth-callback`. The app still follows `hassonic://` links it's handed, such as notification URLs. |
-| `PUSH_ENABLED` | Optional. `NO` leaves out push: no Firebase, no permission prompt, no push entitlement or background mode. |
-
-`Config/Local.xcconfig` is gitignored, so it stays yours. Run
-`xcodegen generate` again, pick your iPhone in Xcode, and press Run.
-
-Debug builds install as a separate **Hassonic Dev** app, with a DEV badge on
-its icon, so you can try changes without replacing the version you use.
-
-The **Hassonic Public** scheme (configurations *Public Debug* and *Public
-Release*, [`Config/Public.xcconfig`](Config/Public.xcconfig)) builds the
-public Hassonic app instead, whatever `Local.xcconfig` says: its own bundle
-ID, `hassonic.yaml`, no push.
-
-### 3. Sign in
+### 2. Sign in
 
 Open the app, tap **Get Started**, enter your Home Assistant URL and tap
 **Log in with Home Assistant**. **Dashboard file** is the file the app reads
-from your `www` folder (step 4); it defaults to `CONFIG_NAME`, and each
-server keeps its own. You sign in on your own server's page; the app
+under `/local/` (step 3), `hassonic/dashboard.yaml`, and each server keeps
+its own. You sign in on your own server's page; the app
 keeps the tokens in the iOS Keychain and renews them itself.
 
 During sign-in, Home Assistant checks a small public page that names the
@@ -146,35 +157,38 @@ app's return address, `hassonic://auth-callback`. That page is
 [jeffsteinbok.github.io/Hassonic-iOS](https://jeffsteinbok.github.io/Hassonic-iOS/).
 It holds no data. If you'd rather not depend on it, publish your own copy
 and enter its address under **Advanced Connection Settings → Sign-in client
-ID** (saved with the server; log in again after changing it), or set
-`HA_OAUTH_CLIENT_ID` to make it your build's default. [Hosting your own
+ID** (saved with the server; log in again after changing it). [Hosting your own
 sign-in page](https://jeffsteinbok.github.io/Hassonic-iOS/sign-in-page.html)
 explains the tag. The site is `docs/` on main (GitHub Pages), and the
 **Website** check fails any change that drops the tag from its front page.
 
-### 4. Add your config
+### 3. Add your dashboard
 
-The app shows nothing of yours until it has a config file:
+The app shows nothing of yours until it has a dashboard file:
 
 1. Open your Home Assistant config folder: the **File editor** or **Studio
    Code Server** add-on, the **Samba share** add-on, or SSH.
-2. Make a `www` folder next to `configuration.yaml` if there isn't one, and
-   **restart Home Assistant** if you just made it. It only serves folders that
-   existed when it started.
-3. Create `www/hassonic.yaml` (or whatever **Dashboard file** says). The
+2. Copy the `hassonic` folder (your `dashboard.yaml`, `rooms/` and `apps/`)
+   into `www`, making `www` next to `configuration.yaml` if there isn't one,
+   and **restart Home Assistant** if you just made it. It only serves folders
+   that existed when it started.
+3. No dashboard yet? Make `www/hassonic/dashboard.yaml`. The
    app's **No dashboard found** screen makes a starter from your own
    devices (**Make a Starter Dashboard**, to copy or share). Or start from
-   the [example in the dashboard reference](docs/dashboard/README.md#the-file-at-a-glance), with
+   the [example in the dashboard reference](docs/dashboard/structure.md), with
    your own entity IDs (Settings → Devices & services → Entities).
-4. Check that `https://<your-home-assistant>/local/hassonic.yaml` opens in a
+4. Check that `https://<your-home-assistant>/local/hassonic/dashboard.yaml` opens in a
    browser, then pull down on any page in the app.
+
+The [setup guide](https://jeffsteinbok.github.io/Hassonic-iOS/setup.html) on
+the website walks through the same steps.
 
 ---
 
 ## Configuration
 
 [**The dashboard reference**](docs/dashboard/README.md) covers every
-[card type](docs/dashboard/README.md#card-types) and option, one page per card. A small example:
+[card type](docs/dashboard/README.md#cards) and option, one page per card. A small example:
 
 ```yaml
 version: 1
@@ -197,7 +211,7 @@ pages:
     sections:
       - cards:
           - type: room
-            image: /local/living_room.png    # in your www folder
+            image: /local/hassonic/rooms/living_room.png   # www/hassonic/rooms/
             hotspots:
               - { entity: light.floor_lamp, icon: torchiere, x: 0.09, y: 0.10 }
               - { entity: media_player.living_room_tv, icon: tv.fill, x: 0.50, y: 0.07 }
@@ -209,7 +223,7 @@ of its width and height.
 To check a file before Home Assistant serves it:
 
 ```bash
-scripts/validate_config.sh hassonic.yaml
+scripts/validate_config.sh dashboard.yaml
 ```
 
 The optional Assistant adds a microphone beside the menu on every page: tap to
@@ -224,6 +238,26 @@ More: [Spotify and Alexa](docs/SPOTIFY_AND_ALEXA.md) ·
 ---
 
 ## Development
+
+### Build from source
+
+```bash
+git clone https://github.com/JeffSteinbok/Hassonic-iOS.git
+cd Hassonic-iOS
+xcodegen generate          # makes Hassonic.xcodeproj from project.yml
+open Hassonic.xcodeproj
+```
+
+You'll need Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+(`brew install xcodegen`). It runs in a simulator straight away as
+`com.example.Hassonic`. To sign it for your iPhone, copy
+`Config/Local.xcconfig.example` to `Config/Local.xcconfig` (gitignored) and
+set at least `BUNDLE_ID_PREFIX` and `DEVELOPMENT_TEAM`; the
+[household template](https://github.com/JeffSteinbok/Hassonic-Household-Template) explains every setting and keeps them in a repo of
+their own. Debug builds install beside it as **Hassonic Dev**, with a DEV
+badge. The **Hassonic Public** scheme builds the public app from
+[`Config/Public.xcconfig`](Config/Public.xcconfig), whatever
+`Local.xcconfig` says.
 
 ### Tests
 
@@ -274,7 +308,7 @@ they're current.
 | `scripts/add_app_icon.py` | Adds an alternate app icon to the in-app picker. |
 | `scripts/screenshots.py` | Retakes the README screenshots. |
 | `scripts/demo_household.py` | Rewrites the demo household the app bundles (`--check` to compare). |
-| `scripts/check_site.py` | Checks the website's front page still carries the sign-in tag (CI runs it). |
+| `scripts/check_site.py` | Checks the website: the sign-in tag on its front page, and every link on the site and in `docs/dashboard` (CI runs it). |
 | `scripts/testflight.sh` | Archives a Release build and uploads it to TestFlight with your `Local.xcconfig`; `--public` for the public Hassonic app, `--no-upload` to stop at an `.ipa`. |
 | `scripts/asc_public_app.py` | Registers the public app's bundle IDs and App Store profiles through the App Store Connect API. |
 

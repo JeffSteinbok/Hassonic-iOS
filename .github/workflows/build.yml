@@ -8,7 +8,54 @@ on:
   workflow_dispatch:
 
 jobs:
+  # What changed. A change to docs only (the site, Markdown, examples, the
+  # license, the Website workflow and its check) needs no iOS build: the
+  # Website workflow checks it, and Pages publishes main's docs/ on every push.
+  # Anything else, this workflow included, is code.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Docs only, or code?
+        id: diff
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            pull_request) range="$BASE...HEAD" ;;
+            push) range="$BEFORE..HEAD" ;;
+            *) range="" ;;
+          esac
+          if [[ -z "$range" || "$range" == 0000000000000000000000000000000000000000* ]] \
+             || ! files=$(git diff --name-only "$range"); then
+            echo "No range to compare; building."
+            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          code=false
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            case "$file" in
+              docs/*|examples/*|*.md|LICENSE|.github/workflows/pages.yml|scripts/check_site.py) ;;
+              *) echo "code: $file"; code=true ;;
+            esac
+          done <<< "$files"
+          [[ "$code" == false ]] && echo "Docs only; skipping the iOS build."
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  # The required check. Skipped for a docs-only change, which GitHub counts
+  # as passing, so a docs PR doesn't wait on (or for) an Xcode build.
   build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

@@ -3,7 +3,7 @@
 Where everyone in the household is, on one map, with each person's day: their
 path and the places they stayed.
 
-![Everyone in the household on a map](../../images/people.png)
+<img src="../images/people.png" width="300" alt="The people card: a map and a row for each person">
 
 ## Fields
 
@@ -36,6 +36,14 @@ An explicit list, including yourself:
   excludeSignedInUser: false
 ```
 
+## From a real setup
+
+From the [full household example](https://github.com/JeffSteinbok/Hassonic-Household-Template/blob/main/examples/full-household/dashboard.yaml), a real dashboard, anonymized:
+
+```yaml
+- type: people
+```
+
 ## Notes
 
 - People with no location still appear, as "Away".
@@ -44,6 +52,9 @@ An explicit list, including yourself:
   without one shows their zone instead.
 - Tap a person for their day: a path on the map, and the places they stayed.
 
-![One person's day: their path and the places they stayed](../../images/history.png)
+<img src="../../images/history.png" width="240" alt="One person's day: their path and the places they stayed">
 
-[Back to the dashboard reference](../README.md#card-types)
+<!-- nav -->
+---
+
+← [`llm_vision_timeline`](llm_vision_timeline.md) · [Back to index](../README.md) · [`room`](room.md) →
