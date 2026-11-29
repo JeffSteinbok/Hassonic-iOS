@@ -214,7 +214,7 @@
  {
   "attributes": {
    "entity_picture": "{{DEMO}}/album.png",
-   "friendly_name": "Spotify Alex",
+   "friendly_name": "Alex's Music",
    "media_album_name": "Long Light",
    "media_artist": "The Lanterns",
    "media_content_id": "demo:track:1",

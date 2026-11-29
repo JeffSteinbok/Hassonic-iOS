@@ -12,9 +12,9 @@ enum AppIdentity {
 
     static let sourceURL = URL(string: "https://github.com/JeffSteinbok/Hassonic-iOS")!
     /// Every card and option.
-    static let configurationGuideURL = URL(string: "https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/configuration.md")!
+    static let configurationGuideURL = URL(string: "https://jeffsteinbok.github.io/Hassonic-iOS/configuration.html")!
     /// Making the www folder and putting the dashboard file in it.
-    static let setupGuideURL = URL(string: "https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/configuration.md#set-it-up-in-home-assistant")!
+    static let setupGuideURL = URL(string: "https://jeffsteinbok.github.io/Hassonic-iOS/setup.html#dashboard")!
 }
 
 /// Shown while a saved connection comes up: the mark, name and spinner

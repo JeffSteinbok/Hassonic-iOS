@@ -1,0 +1,129 @@
+/* The Hassonic site: the landing page (index.html) and every docs page
+   (_layouts/default.html). Light and dark follow the system. */
+:root {
+  --bg: #f8f5f1;
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  --muted: #5f6368;
+  --accent: #d9483b;
+  --accent-text: #ffffff;
+  --line: #e8e2da;
+  --code-bg: #f1ece6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416;
+    --surface: #1f1f23;
+    --text: #f2f2f4;
+    --muted: #a1a1a8;
+    --accent: #ff6b5c;
+    --accent-text: #1a0d0b;
+    --line: #2e2e33;
+    --code-bg: #26262b;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--accent); }
+img { max-width: 100%; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: saturate(1.8) blur(14px);
+  -webkit-backdrop-filter: saturate(1.8) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .inner {
+  max-width: 1040px; margin: 0 auto; padding: 10px 16px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
+.brand img { width: 28px; height: 28px; border-radius: 7px; }
+.topbar nav { display: flex; gap: 4px 16px; flex-wrap: wrap; margin-left: auto; font-size: 15px; }
+.topbar nav a { color: var(--muted); text-decoration: none; }
+.topbar nav a:hover, .topbar nav a[aria-current] { color: var(--text); }
+
+main { max-width: 1040px; margin: 0 auto; padding: 0 16px 64px; }
+
+/* Landing */
+.hero { text-align: center; padding: 56px 0 24px; }
+.hero .icon { width: 120px; height: 120px; border-radius: 27px; box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+.hero h1 { font-size: clamp(40px, 8vw, 60px); letter-spacing: -0.03em; line-height: 1.05; margin: 20px 0 10px; }
+.tagline { font-size: clamp(19px, 3.2vw, 23px); color: var(--muted); max-width: 620px; margin: 0 auto 24px; }
+.buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.button {
+  display: inline-block; padding: 12px 22px; border-radius: 999px; text-decoration: none;
+  font-weight: 600; background: var(--accent); color: var(--accent-text);
+}
+.button.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.note { color: var(--muted); font-size: 15px; margin-top: 16px; }
+.badge {
+  display: inline-block; font-size: 13px; font-weight: 600; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; background: var(--surface);
+}
+
+.gallery {
+  display: flex; gap: 20px; overflow-x: auto; padding: 24px 4px 32px;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+}
+.gallery figure { margin: 0; flex: 0 0 220px; scroll-snap-align: center; text-align: center; }
+.gallery img {
+  width: 220px; height: auto; border-radius: 30px; border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0,0,0,.12); display: block;
+}
+.gallery figcaption { margin-top: 10px; font-weight: 600; }
+.gallery-hint { text-align: center; color: var(--muted); font-size: 14px; margin-top: -16px; }
+
+h2 { font-size: clamp(26px, 4.5vw, 32px); letter-spacing: -0.015em; margin: 56px 0 16px; line-height: 1.2; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+.card h3 { margin: 0 0 6px; font-size: 19px; }
+.card p { margin: 0; color: var(--muted); }
+.card .emoji { font-size: 26px; line-height: 1; display: block; margin-bottom: 10px; }
+
+ol.steps { padding-left: 0; list-style: none; counter-reset: step; display: grid; gap: 12px; }
+ol.steps li {
+  counter-increment: step; position: relative; padding: 16px 18px 16px 62px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+}
+ol.steps li::before {
+  content: counter(step); position: absolute; left: 18px; top: 15px;
+  width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-text);
+  font-weight: 700; display: grid; place-items: center; font-size: 15px;
+}
+
+details.faq { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+details.faq summary { font-weight: 600; cursor: pointer; }
+details.faq p { margin: 10px 0 0; color: var(--muted); }
+
+/* Docs pages */
+.doc { max-width: 760px; margin: 0 auto; padding-top: 32px; }
+.doc h1 { font-size: clamp(32px, 6vw, 42px); letter-spacing: -0.02em; line-height: 1.1; margin: 8px 0 16px; }
+.doc h2 { font-size: 26px; margin: 40px 0 12px; }
+.doc h3 { font-size: 20px; margin: 28px 0 8px; }
+.doc table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; font-size: 15px; margin: 16px 0; }
+.doc th, .doc td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.doc th { background: var(--surface); }
+.doc blockquote { margin: 16px 0; padding: 4px 18px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 12px 12px 0; }
+.doc img { border-radius: 12px; }
+
+code { font: 0.88em/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+pre {
+  font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px; overflow-x: auto;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+.highlight { background: none; }
+
+footer { text-align: center; color: var(--muted); font-size: 14px; padding: 32px 16px 48px; border-top: 1px solid var(--line); }
+footer nav { display: flex; gap: 6px 18px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 15px; }
+footer nav a { color: var(--muted); }

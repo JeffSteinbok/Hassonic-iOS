@@ -197,7 +197,7 @@ struct TVRemoteCardView: View {
 
     private var boxPanel: some View {
         let box = configuration.box
-        return BoxPanel(name: box?.displayName ?? "", menuLabel: box?.kind.displayName ?? "",
+        return BoxPanel(name: box?.displayName ?? "", menuLabel: box?.menuKeyLabel ?? "",
                  voice: configuration.boxTakesVoice ? BoxPanel.Voice(
                     isListening: voice.state == .listening,
                     caption: voice.state == .listening ? (voice.transcript.isEmpty ? "Listening…" : voice.transcript) : voiceNote,
