@@ -155,7 +155,8 @@ final class AppRouter: ObservableObject {
         }
     }
 
-    nonisolated static let schemes: Set<String> = ["hassonic"]
+    /// This build's scheme and the original `hassonic`; see AppURLScheme.
+    nonisolated static var schemes: Set<String> { AppURLScheme.accepted }
 
     func handle(url: URL) {
         guard let scheme = url.scheme?.lowercased(), Self.schemes.contains(scheme) else { return }

@@ -9,5 +9,9 @@ DEVELOPMENT_TEAM = ABCDE12345
 // APP_NAME = My Home
 // CONFIG_NAME = myhome
 
+// Only to install beside another Hassonic build on the same phone: its own
+// link scheme. Your sign-in page must then list <scheme>://auth-callback.
+// APP_URL_SCHEME = myhome
+
 // Only if you host your own copy of docs/index.html:
 // HA_OAUTH_CLIENT_ID = https:/$()/yourname.github.io/Hassonic-iOS/

@@ -166,7 +166,7 @@ data:
     url: hassonic://assistant
 ```
 
-Tapping a notification opens its `data.url` if it uses the `hassonic` scheme.
+Tapping a notification opens its `data.url` if it uses the app's scheme (`APP_URL_SCHEME`) or `hassonic`.
 The app queues the link through startup and configuration loading. Missing,
 invalid or foreign-scheme URLs are ignored. Notifications show banners in
 the foreground. OpenClaw's restricted Home Assistant notification tool is a

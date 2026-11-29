@@ -16,8 +16,8 @@ final class PageShortcutsTests: XCTestCase {
     }
 
     func testEachOpensItsLink() {
-        XCTAssertEqual(AppPage.music.url, URL(string: "hassonic://music"))
-        XCTAssertEqual(AppPage.all(in: [page("kitchen", room: true)]).last?.url, URL(string: "hassonic://kitchen"))
+        XCTAssertEqual(AppPage.music.url, URL(string: "\(AppURLScheme.current)://music"))
+        XCTAssertEqual(AppPage.all(in: [page("kitchen", room: true)]).last?.url, URL(string: "\(AppURLScheme.current)://kitchen"))
     }
 
     func testTheOpenPageActionHandsTheLinkToTheApp() async throws {

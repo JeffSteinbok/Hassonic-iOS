@@ -66,10 +66,10 @@ it keeps the last good version and tells you which key is wrong.
 
 | | |
 |---|---|
-| **Home Assistant** | Reachable from your phone. An external URL (Nabu Casa or your own) works anywhere; an optional internal URL is used on your home Wi-Fi. |
+| **Home Assistant** | Reachable from your phone. An external URL (Nabu Casa or your own) works anywhere; an optional internal URL is used whenever it answers, such as on your home Wi-Fi. |
 | **An iPhone on iOS 26 or later** | |
 | **A Mac with Xcode 26+** and [XcodeGen](https://github.com/yonaskolb/XcodeGen) | To build the app: `brew install xcodegen`. |
-| **An Apple Developer Program membership** | To install on a device. The app asks for push notifications, which a free account can't sign. |
+| **An Apple Developer Program membership** | To install on a device. The default build has push notifications, which a free account can't sign; set `PUSH_ENABLED = NO` to leave them out. |
 
 Each card only needs its own integration, and a card you don't use needs
 nothing:
@@ -114,7 +114,9 @@ cp Config/Local.xcconfig.example Config/Local.xcconfig
 | `APP_NAME` | Optional. The name under the icon; default **Hassonic**. |
 | `CONFIG_NAME` | Optional. The config file's name on Home Assistant; default `hassonic`, for `hassonic.yaml`. |
 | `APP_BUNDLE_ID` | Optional. A whole app ID, to keep an app you already have in App Store Connect. |
-| `HA_OAUTH_CLIENT_ID` | Optional. The sign-in page (below); defaults to this repo's. |
+| `HA_OAUTH_CLIENT_ID` | Optional. The default sign-in page (below); defaults to this repo's. |
+| `APP_URL_SCHEME` | Optional. The app's link scheme, default `hassonic`. Give a second build on the same phone its own (e.g. `myhome`), or iOS sends `hassonic://` links to either. Your sign-in page must then list `<scheme>://auth-callback`. The app still follows `hassonic://` links it's handed, such as notification URLs. |
+| `PUSH_ENABLED` | Optional. `NO` leaves out push: no Firebase, no permission prompt, no push entitlement or background mode. |
 
 `Config/Local.xcconfig` is gitignored, so it stays yours. Run
 `xcodegen generate` again, pick your iPhone in Xcode, and press Run.
@@ -122,18 +124,27 @@ cp Config/Local.xcconfig.example Config/Local.xcconfig
 Debug builds install as a separate **Hassonic Dev** app, with a DEV badge on
 its icon, so you can try changes without replacing the version you use.
 
+The **Hassonic Public** scheme (configurations *Public Debug* and *Public
+Release*, [`Config/Public.xcconfig`](Config/Public.xcconfig)) builds the
+public Hassonic app instead, whatever `Local.xcconfig` says: its own bundle
+ID, `hassonic.yaml`, no push.
+
 ### 3. Sign in
 
 Open the app, tap **Get Started**, enter your Home Assistant URL and tap
-**Log in with Home Assistant**. You sign in on your own server's page; the app
+**Log in with Home Assistant**. **Dashboard file** is the file the app reads
+from your `www` folder (step 4); it defaults to `CONFIG_NAME`, and each
+server keeps its own. You sign in on your own server's page; the app
 keeps the tokens in the iOS Keychain and renews them itself.
 
 During sign-in, Home Assistant checks a small public page that names the
 app's return address, `hassonic://auth-callback`. That page is
 [`docs/index.html`](docs/index.html), served at
 [jeffsteinbok.github.io/Hassonic-iOS](https://jeffsteinbok.github.io/Hassonic-iOS/).
-It holds no data. If you'd rather not depend on it, publish your own copy and
-set `HA_OAUTH_CLIENT_ID`.
+It holds no data. If you'd rather not depend on it, publish your own copy
+and enter its address under **Advanced Connection Settings → Sign-in client
+ID** (saved with the server; log in again after changing it), or set
+`HA_OAUTH_CLIENT_ID` to make it your build's default.
 
 ### 4. Add your config
 
@@ -144,7 +155,7 @@ The app shows nothing of yours until it has a config file:
 2. Make a `www` folder next to `configuration.yaml` if there isn't one, and
    **restart Home Assistant** if you just made it. It only serves folders that
    existed when it started.
-3. Create `www/hassonic.yaml`. Start from [`Hassonic/Config.yaml`](Hassonic/Config.yaml)
+3. Create `www/hassonic.yaml` (or whatever **Dashboard file** says). Start from [`Hassonic/Config.yaml`](Hassonic/Config.yaml)
    or the [example in the configuration guide](docs/configuration.md), with
    your own entity IDs (Settings → Devices & services → Entities).
 4. Check that `https://<your-home-assistant>/local/hassonic.yaml` opens in a

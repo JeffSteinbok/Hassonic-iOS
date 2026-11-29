@@ -57,7 +57,7 @@ struct ZonesLiveActivity: Widget {
         }
     }
 
-    private var musicURL: URL? { URL(string: "hassonic://music") }
+    private var musicURL: URL? { AppURLScheme.url("music") }
 }
 
 /// iOS gives the Lock Screen presentation about 160pt and clips anything

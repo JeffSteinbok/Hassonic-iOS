@@ -24,6 +24,8 @@ struct ContentView: View {
     @State private var baseURLString: String = ""
     @State private var internalURLString: String = ""
     @State private var pushRelayURLString: String = ""
+    @State private var dashboardFileString = ServerSettings.dashboardFile
+    @State private var clientIDString = ServerSettings.oauthClientID
     @State private var isAuthenticating = false
     @State private var isConfirmingSignOut = false
     @State private var hasSavedConnection = false
@@ -109,11 +111,20 @@ struct ContentView: View {
 
     private var connectionView: some View {
         List {
-            Section("Connect to Home Assistant") {
+            Section {
                 TextField("Home Assistant URL", text: $baseURLString)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(.URL)
+
+                LabeledContent("Dashboard file") {
+                    TextField(ServerSettings.defaultDashboardFile, text: $dashboardFileString)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .onSubmit(applyDashboardFile)
+                        .accessibilityIdentifier("dashboardFileField")
+                }
 
                 if isBusyOrConnected {
                     Button("Disconnect") {
@@ -133,7 +144,7 @@ struct ContentView: View {
                             Text("Log in with Home Assistant")
                         }
                     }
-                    .disabled(baseURLString.isEmpty || isAuthenticating)
+                    .disabled(baseURLString.isEmpty || isAuthenticating || !hasValidSettings)
                 }
 
                 HStack {
@@ -141,6 +152,15 @@ struct ContentView: View {
                     Spacer()
                     Text(statusText)
                         .foregroundStyle(statusColor)
+                }
+            } header: {
+                Text("Connect to Home Assistant")
+            } footer: {
+                if normalizedDashboardFile == nil {
+                    Text("Enter a file name in your Home Assistant www folder, such as \(ServerSettings.defaultDashboardFile).")
+                        .foregroundStyle(.red)
+                } else {
+                    Text("\(AppIdentity.name) reads your dashboard from /local/\(normalizedDashboardFile ?? ""), which is the www folder in your Home Assistant config.")
                 }
             }
 
@@ -155,14 +175,31 @@ struct ContentView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
 
-                    TextField("Push Relay URL", text: $pushRelayURLString)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Sign-in client ID")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        TextField("https://", text: $clientIDString)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .keyboardType(.URL)
+                            .accessibilityIdentifier("clientIDField")
+                    }
 
-                    Text("Only needed when configuring custom push notifications.")
+                    Text(clientIDFootnote)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(normalizedClientID == nil ? .red : .secondary)
+
+                    if PushSupport.isEnabled {
+                        TextField("Push Relay URL", text: $pushRelayURLString)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .keyboardType(.URL)
+
+                        Text("Only needed when configuring custom push notifications.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
 
@@ -254,6 +291,41 @@ struct ContentView: View {
         Task { await autoConnectIfPossible() }
     }
 
+    private var normalizedDashboardFile: String? {
+        ServerSettings.normalizedDashboardFile(dashboardFileString)
+    }
+
+    private var normalizedClientID: String? {
+        ServerSettings.normalizedClientID(clientIDString)
+    }
+
+    private var hasValidSettings: Bool {
+        normalizedDashboardFile != nil && normalizedClientID != nil
+    }
+
+    private var clientIDFootnote: String {
+        if normalizedClientID == nil {
+            return "Enter the web address of a sign-in page, starting with https://."
+        }
+        if hasSavedConnection, normalizedClientID != ServerSettings.oauthClientID {
+            return "Disconnect and log in again to use this sign-in page."
+        }
+        return "The page Home Assistant checks when you log in. Change it only if you host your own; it must name \(HAOAuthClient.redirectURIString)."
+    }
+
+    /// A new dashboard file takes effect straight away for a saved server;
+    /// for a new one it's saved with the rest on sign-in.
+    private func applyDashboardFile() {
+        guard let file = normalizedDashboardFile else { return }
+        dashboardFileString = file
+        guard hasSavedConnection, file != ServerSettings.dashboardFile else { return }
+        KeychainStore.saveDashboardFile(ServerSettings.storedValue(file, default: ServerSettings.defaultDashboardFile))
+        guard haClient.connectionState == .connected else { return }
+        Task {
+            await dashboardLoader.refresh(baseURLString: haClient.baseURLString, accessToken: haClient.accessToken)
+        }
+    }
+
     private var isBusyOrConnected: Bool {
         HAConnectionBootstrapper.isBusyOrConnected(haClient.connectionState)
     }
@@ -305,11 +377,14 @@ struct ContentView: View {
     private func loginWithOAuth() async {
         isAuthenticating = true
         defer { isAuthenticating = false }
-        guard let url = await resolvedConnectionURL() else { return }
+        guard let clientID = normalizedClientID,
+              let url = await resolvedConnectionURL() else { return }
 
         // Try a silent refresh first, but only against the server the saved
-        // refresh token came from: it never goes to a newly typed address.
+        // refresh token came from, and with the client ID it was issued to:
+        // it never goes to a newly typed address.
         if baseURLString == KeychainStore.loadURL(),
+           clientID == ServerSettings.oauthClientID,
            case .refreshed(let newAccessToken) = await oauthClient.refreshUsingSavedToken(baseURL: url) {
             saveConnectionSettings()
             KeychainStore.saveToken(newAccessToken)
@@ -321,7 +396,7 @@ struct ContentView: View {
         // is always used for the login flow itself, since that's the one
         // guaranteed reachable from wherever the browser redirect lands.
         guard let externalURL = URL(string: baseURLString),
-              let tokens = await oauthClient.login(baseURL: externalURL) else { return }
+              let tokens = await oauthClient.login(baseURL: externalURL, clientID: clientID) else { return }
         saveConnectionSettings()
         KeychainStore.saveToken(tokens.accessToken)
         if let refreshToken = tokens.refreshToken {
@@ -334,6 +409,11 @@ struct ContentView: View {
         KeychainStore.saveURL(baseURLString)
         KeychainStore.saveInternalURL(internalURLString)
         KeychainStore.savePushRelayURL(pushRelayURLString)
+        if let dashboardFile = normalizedDashboardFile, let clientID = normalizedClientID {
+            dashboardFileString = dashboardFile
+            clientIDString = clientID
+            ServerSettings.save(dashboardFile: dashboardFile, oauthClientID: clientID)
+        }
         hasSavedConnection = true
     }
 
@@ -343,6 +423,8 @@ struct ContentView: View {
         baseURLString = ""
         internalURLString = ""
         pushRelayURLString = ""
+        dashboardFileString = ServerSettings.defaultDashboardFile
+        clientIDString = ServerSettings.defaultOAuthClientID
         hasSavedConnection = false
         withAnimation(.easeInOut) {
             landingState = .welcome

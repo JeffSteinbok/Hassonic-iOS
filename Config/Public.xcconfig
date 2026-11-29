@@ -1,0 +1,27 @@
+// The public Hassonic app, built by the "Hassonic Public" scheme (the
+// "Public Debug" and "Public Release" configurations). It reads everything
+// else from Base.xcconfig and Local.xcconfig, team included, then sets who it
+// is here, so these win over a household's Local.xcconfig.
+//
+// Nothing here depends on a household: the dashboard file and sign-in page
+// are only defaults, which the connect screen can change per server, and push
+// is off because there's no shared Firebase project or relay.
+
+#include "Base.xcconfig"
+
+BUNDLE_ID_PREFIX = net.steinbok
+APP_BUNDLE_ID = net.steinbok.Hassonic
+APP_NAME = Hassonic
+
+// www/hassonic.yaml on the user's Home Assistant (hassonic-dev.yaml for
+// Public Debug).
+CONFIG_NAME = hassonic
+
+APP_URL_SCHEME = hassonic
+
+// Lists hassonic://auth-callback; see docs/index.html. `//` starts a comment
+// in an xcconfig, hence `/$()/`.
+HA_OAUTH_CLIENT_ID = https:/$()/jeffsteinbok.github.io/Hassonic-iOS/
+
+PUSH_ENABLED = NO
+APP_ENTITLEMENTS = Hassonic/HassonicPublic.entitlements

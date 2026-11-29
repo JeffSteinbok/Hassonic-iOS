@@ -1,41 +1,24 @@
 import Foundation
-import NetworkExtension
 
 /// Picks between the internal (home network) and external (remote/Nabu Casa)
-/// Home Assistant URL the way the official app does: by matching the
-/// current Wi-Fi SSID against a trusted one. That's an instant decision with
-/// no network round-trip, but it needs a starting point — so the first time
-/// (or any time the SSID is unknown/unmatched) this falls back to actually
-/// probing the internal URL, and if that succeeds, remembers the current
-/// SSID as trusted for next time. This also self-heals if the home network
-/// is renamed: the stale SSID just stops matching and gets relearned.
+/// Home Assistant URL by asking the internal one: if it answers within two
+/// seconds, it's used; otherwise the external one is.
+///
+/// This used to try the current Wi-Fi name first, but reading it needs
+/// Location permission, which the app never asks for, so it always came back
+/// empty and fell through to the probe anyway.
 enum ConnectionURLResolver {
-    /// `trustedSSID`, `probe`, and `currentSSID` all have real defaults but
-    /// are injectable so this logic can be tested without touching the
-    /// network, Wi-Fi hardware, or Keychain.
+    /// `probe` has a real default but is injectable so this logic can be
+    /// tested without touching the network.
     static func resolve(
         externalURLString: String,
         internalURLString: String,
-        trustedSSID: String? = KeychainStore.loadTrustedSSID(),
-        probe: (URL) async -> Bool = defaultProbe,
-        currentSSID: () async -> String? = defaultCurrentSSID,
-        onLearnTrustedSSID: (String) -> Void = KeychainStore.saveTrustedSSID
+        probe: (URL) async -> Bool = defaultProbe
     ) async -> String {
         guard !internalURLString.isEmpty, let internalURL = URL(string: internalURLString) else {
             return externalURLString
         }
-
-        let ssid = await currentSSID()
-        if let ssid, ssid == trustedSSID {
-            return internalURLString
-        }
-
-        guard await probe(internalURL) else { return externalURLString }
-
-        if let ssid, ssid != trustedSSID {
-            onLearnTrustedSSID(ssid)
-        }
-        return internalURLString
+        return await probe(internalURL) ? internalURLString : externalURLString
     }
 
     /// Any HTTP response at all — even 401 unauthenticated — means the
@@ -45,15 +28,5 @@ enum ConnectionURLResolver {
         request.timeoutInterval = 2
         guard let (_, response) = try? await URLSession.shared.data(for: request) else { return false }
         return response is HTTPURLResponse
-    }
-
-    /// Requires the "Access WiFi Information" entitlement; returns nil
-    /// without it (or off Wi-Fi entirely), which just routes back to probing.
-    private static func defaultCurrentSSID() async -> String? {
-        await withCheckedContinuation { continuation in
-            NEHotspotNetwork.fetchCurrent { network in
-                continuation.resume(returning: network?.ssid)
-            }
-        }
     }
 }
