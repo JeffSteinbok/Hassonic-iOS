@@ -6,6 +6,7 @@ description: An unofficial, native iPhone app for Home Assistant.
 markdown: kramdown
 exclude:
   - home-assistant-entities.json
+  - app-store
   - watch/render.sh
 defaults:
   - scope:
