@@ -36,4 +36,8 @@ APP_URL_SCHEME = hassonic
 PUSH_ENABLED = YES
 APP_ENTITLEMENTS = Hassonic/Hassonic.entitlements
 
+// The devices the app and widgets run on (TARGETED_DEVICE_FAMILY): 1 is
+// iPhone, 2 is iPad. Public.xcconfig sets iPhone only.
+APP_DEVICE_FAMILY = 1,2
+
 #include? "Local.xcconfig"

@@ -25,3 +25,6 @@ HA_OAUTH_CLIENT_ID = https:/$()/jeffsteinbok.github.io/Hassonic-iOS/
 
 PUSH_ENABLED = NO
 APP_ENTITLEMENTS = Hassonic/HassonicPublic.entitlements
+
+// iPhone only for 1.0, so App Store Connect asks for no iPad screenshots.
+APP_DEVICE_FAMILY = 1
