@@ -178,6 +178,12 @@ struct AppMenuButton: View {
             } label: {
                 Label("About \(AppIdentity.name)", systemImage: "info.circle")
             }
+            if DemoMode.isStarted {
+                Divider()
+                Button(role: .destructive, action: DemoMode.stop) {
+                    Label("Exit Demo", systemImage: "xmark.circle")
+                }
+            }
         } label: {
             Image(systemName: "line.3.horizontal")
         }

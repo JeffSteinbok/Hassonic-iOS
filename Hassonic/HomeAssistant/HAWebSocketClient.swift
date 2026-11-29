@@ -100,13 +100,20 @@ final class HAWebSocketClient: ObservableObject, HAClientProtocol {
         entities.first { $0.entityId == entityId }
     }
 
-    #if DEBUG && targetEnvironment(simulator)
+    /// The demo household is showing (DemoMode): no socket, and service
+    /// calls change `entities` here instead (DemoServices).
+    @Published private(set) var isDemo = false
+    private var demoServices = DemoServices()
+
     /// Shows `DemoMode`'s made-up entities as if connected, without a socket.
-    func showDemo(entities: [HAEntityState]) {
-        teardownSocket(clearEntities: true)
+    /// `titles` names the demo's content IDs for play_media.
+    func showDemo(entities: [HAEntityState], titles: [String: String] = [:]) {
+        disconnect()
+        isDemo = true
+        demoServices = DemoServices(titles: titles)
         baseURLString = "https://demo.invalid/"
         accessToken = "demo"
-        self.entities = entities
+        self.entities = entities.sorted { $0.entityId < $1.entityId }
         connectionState = .connected
     }
 
@@ -120,9 +127,27 @@ final class HAWebSocketClient: ObservableObject, HAClientProtocol {
         entities[index] = HAEntityState(entityId: old.entityId, state: old.state, attributes: attributes,
                                         lastChanged: old.lastChanged, lastUpdated: ISO8601DateFormatter().string(from: .now))
     }
-    #endif
+
+    /// A message the demo answers instead of Home Assistant: the state
+    /// changes a moment later, as they would over the socket, then the call
+    /// reports success to whoever waits on it.
+    private func answerInDemo(_ data: Data) {
+        guard let call = try? decoder.decode(DemoServices.Call.self, from: data) else { return }
+        let changes = demoServices.apply(call, to: entities)
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(250))
+            guard let self, self.isDemo else { return }
+            changes.forEach(self.receive(newState:))
+            if let pending = self.pendingSelectSources.removeValue(forKey: call.id) {
+                let source = self.entity(pending.entityId)?.attributeString("source")?.normalizedZoneSourceName
+                pending.continuation.resume(returning: source == pending.expectedSource.normalizedZoneSourceName ? .confirmed : .timeout)
+            }
+            self.serviceCallRequests.removeValue(forKey: call.id)?.resume(returning: HAServiceCallResult(success: true, error: nil))
+        }
+    }
 
     func connect(baseURL: URL, accessToken: String) {
+        isDemo = false
         cancelReconnect()
         // Preserve entities across a reconnect (transient drop, foreground
         // resume) so the UI keeps showing last-known state instead of
@@ -155,6 +180,7 @@ final class HAWebSocketClient: ObservableObject, HAClientProtocol {
     /// cache since this is a deliberate logout/server-change rather than a
     /// transient drop the UI should paper over.
     func disconnect() {
+        isDemo = false
         lastBaseURL = nil
         lastAccessToken = nil
         accessToken = nil
@@ -359,27 +385,33 @@ final class HAWebSocketClient: ObservableObject, HAClientProtocol {
                     hasLoggedFirstEventThisConnection = true
                     logMilestone("first event received")
                 }
-                if let index = entities.firstIndex(where: { $0.entityId == newState.entityId }) {
-                    entities[index] = newState
-                } else {
-                    entities.append(newState)
-                    entities.sort { $0.entityId < $1.entityId }
-                }
-                // Check if this event satisfies any pending selectSource.
-                for (messageId, pending) in pendingSelectSources where pending.entityId == newState.entityId {
-                    let newSource = newState.attributeString("source")
-                    let normalizedNew = newSource?.normalizedZoneSourceName
-                    let normalizedTarget = pending.expectedSource.normalizedZoneSourceName
-                    if normalizedNew == normalizedTarget {
-                        pendingSelectSources.removeValue(forKey: messageId)
-                        let elapsed = Date().timeIntervalSince(pending.startedAt)
-                        Log.homeAssistant.note("selectSource confirmed via state_changed in \(String(format: "%.2f", elapsed))s for \(pending.entityId) → \(pending.expectedSource)")
-                        pending.continuation.resume(returning: .confirmed)
-                    }
-                }
+                receive(newState: newState)
             }
         default:
             break
+        }
+    }
+
+    /// A state Home Assistant reported (or the demo made): replaces the old
+    /// one, and confirms any select_source waiting for it.
+    private func receive(newState: HAEntityState) {
+        if let index = entities.firstIndex(where: { $0.entityId == newState.entityId }) {
+            entities[index] = newState
+        } else {
+            entities.append(newState)
+            entities.sort { $0.entityId < $1.entityId }
+        }
+        // Check if this event satisfies any pending selectSource.
+        for (messageId, pending) in pendingSelectSources where pending.entityId == newState.entityId {
+            let newSource = newState.attributeString("source")
+            let normalizedNew = newSource?.normalizedZoneSourceName
+            let normalizedTarget = pending.expectedSource.normalizedZoneSourceName
+            if normalizedNew == normalizedTarget {
+                pendingSelectSources.removeValue(forKey: messageId)
+                let elapsed = Date().timeIntervalSince(pending.startedAt)
+                Log.homeAssistant.note("selectSource confirmed via state_changed in \(String(format: "%.2f", elapsed))s for \(pending.entityId) → \(pending.expectedSource)")
+                pending.continuation.resume(returning: .confirmed)
+            }
         }
     }
 
@@ -423,6 +455,10 @@ final class HAWebSocketClient: ObservableObject, HAClientProtocol {
     }
 
     func send<T: Encodable>(_ message: T) {
+        if isDemo {
+            if let data = try? encoder.encode(message) { answerInDemo(data) }
+            return
+        }
         guard let task = webSocketTask,
               let data = try? encoder.encode(message),
               let text = String(data: data, encoding: .utf8) else { return }

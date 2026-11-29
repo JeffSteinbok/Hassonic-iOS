@@ -101,6 +101,24 @@ struct ContentView: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .accessibilityHint("Opens Home Assistant connection setup")
+
+                    VStack(spacing: 6) {
+                        Button(action: DemoMode.start) {
+                            Text("Try the Demo")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .accessibilityIdentifier("tryDemo")
+                        .accessibilityHint("Shows a made-up home, with no Home Assistant needed")
+
+                        Text("A made-up home to look around. No Home Assistant or account needed.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
                 }
                 .frame(maxWidth: 560)
                 .padding(.horizontal, 28)
@@ -112,129 +130,144 @@ struct ContentView: View {
 
     private var connectionView: some View {
         List {
-            Section {
-                TextField("Home Assistant URL", text: $baseURLString)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.URL)
-
-                LabeledContent("Dashboard file") {
-                    TextField(ServerSettings.defaultDashboardFile, text: $dashboardFileString)
-                        .multilineTextAlignment(.trailing)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .onSubmit(applyDashboardFile)
-                        .accessibilityIdentifier("dashboardFileField")
-                }
-
-                if isBusyOrConnected {
-                    Button("Disconnect") {
-                        haClient.disconnect()
+            if haClient.isDemo {
+                Section {
+                    Button("Exit Demo", role: .destructive) {
+                        dismiss()
+                        DemoMode.stop()
                     }
-                } else {
-                    Button {
-                        Task { await loginWithOAuth() }
-                    } label: {
-                        if isAuthenticating {
-                            HStack {
-                                ProgressView()
-                                    .padding(.trailing, 4)
-                                Text("Authenticating…")
-                            }
-                        } else {
-                            Text("Log in with Home Assistant")
-                        }
-                    }
-                    .disabled(baseURLString.isEmpty || isAuthenticating || !hasValidSettings)
-                }
-
-                HStack {
-                    Text("Status")
-                    Spacer()
-                    Text(statusText)
-                        .foregroundStyle(statusColor)
-                }
-            } header: {
-                Text("Connect to Home Assistant")
-            } footer: {
-                if normalizedDashboardFile == nil {
-                    Text("Enter a file name in your Home Assistant www folder, such as \(ServerSettings.defaultDashboardFile).")
-                        .foregroundStyle(.red)
-                } else {
-                    Text("\(AppIdentity.name) reads your dashboard from /local/\(normalizedDashboardFile ?? ""), which is the www folder in your Home Assistant config.")
+                } header: {
+                    Text("Demo")
+                } footer: {
+                    Text("You're looking at a made-up home. Exit to connect your own Home Assistant.")
                 }
             }
 
-            Section("Optional") {
-                DisclosureGroup("Advanced Connection Settings") {
-                    TextField("Internal URL", text: $internalURLString)
+            if !haClient.isDemo {
+                Section {
+                    TextField("Home Assistant URL", text: $baseURLString)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
 
-                    Text("Used on your home network when available.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Sign-in client ID")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        TextField("https://", text: $clientIDString)
+                    LabeledContent("Dashboard file") {
+                        TextField(ServerSettings.defaultDashboardFile, text: $dashboardFileString)
+                            .multilineTextAlignment(.trailing)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                            .keyboardType(.URL)
-                            .accessibilityIdentifier("clientIDField")
+                            .onSubmit(applyDashboardFile)
+                            .accessibilityIdentifier("dashboardFileField")
                     }
 
-                    Text(clientIDFootnote)
-                        .font(.footnote)
-                        .foregroundStyle(normalizedClientID == nil ? .red : .secondary)
+                    if isBusyOrConnected {
+                        Button("Disconnect") {
+                            haClient.disconnect()
+                        }
+                    } else {
+                        Button {
+                            Task { await loginWithOAuth() }
+                        } label: {
+                            if isAuthenticating {
+                                HStack {
+                                    ProgressView()
+                                        .padding(.trailing, 4)
+                                    Text("Authenticating…")
+                                }
+                            } else {
+                                Text("Log in with Home Assistant")
+                            }
+                        }
+                        .disabled(baseURLString.isEmpty || isAuthenticating || !hasValidSettings)
+                    }
 
-                    if PushSupport.isEnabled {
-                        TextField("Push Relay URL", text: $pushRelayURLString)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .keyboardType(.URL)
-
-                        Text("Only needed when configuring custom push notifications.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                    HStack {
+                        Text("Status")
+                        Spacer()
+                        Text(statusText)
+                            .foregroundStyle(statusColor)
+                    }
+                } header: {
+                    Text("Connect to Home Assistant")
+                } footer: {
+                    if normalizedDashboardFile == nil {
+                        Text("Enter a file name in your Home Assistant www folder, such as \(ServerSettings.defaultDashboardFile).")
+                            .foregroundStyle(.red)
+                    } else {
+                        Text("\(AppIdentity.name) reads your dashboard from /local/\(normalizedDashboardFile ?? ""), which is the www folder in your Home Assistant config.")
                     }
                 }
-            }
 
-            if haClient.connectionState == .connected {
-                Section("Dashboard Configuration") {
-                    LabeledContent("Source", value: dashboardSourceText)
+                Section("Optional") {
+                    DisclosureGroup("Advanced Connection Settings") {
+                        TextField("Internal URL", text: $internalURLString)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .keyboardType(.URL)
 
-                    Button {
-                        Task {
-                            await dashboardLoader.refresh(
-                                baseURLString: haClient.baseURLString,
-                                accessToken: haClient.accessToken
-                            )
-                        }
-                    } label: {
-                        if dashboardLoader.isRefreshing {
-                            HStack {
-                                ProgressView()
-                                Text("Reloading Dashboard")
-                            }
-                        } else {
-                            Text("Reload Dashboard")
-                        }
-                    }
-                    .disabled(dashboardLoader.isRefreshing)
-
-                    Button("Make a Starter Dashboard") {
-                        isShowingStarter = true
-                    }
-
-                    if let errorMessage = dashboardLoader.errorMessage {
-                        Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                        Text("Used on your home network when available.")
                             .font(.footnote)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(.secondary)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Sign-in client ID")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            TextField("https://", text: $clientIDString)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .keyboardType(.URL)
+                                .accessibilityIdentifier("clientIDField")
+                        }
+
+                        Text(clientIDFootnote)
+                            .font(.footnote)
+                            .foregroundStyle(normalizedClientID == nil ? .red : .secondary)
+
+                        if PushSupport.isEnabled {
+                            TextField("Push Relay URL", text: $pushRelayURLString)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .keyboardType(.URL)
+
+                            Text("Only needed when configuring custom push notifications.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                if haClient.connectionState == .connected {
+                    Section("Dashboard Configuration") {
+                        LabeledContent("Source", value: dashboardSourceText)
+
+                        Button {
+                            Task {
+                                await dashboardLoader.refresh(
+                                    baseURLString: haClient.baseURLString,
+                                    accessToken: haClient.accessToken
+                                )
+                            }
+                        } label: {
+                            if dashboardLoader.isRefreshing {
+                                HStack {
+                                    ProgressView()
+                                    Text("Reloading Dashboard")
+                                }
+                            } else {
+                                Text("Reload Dashboard")
+                            }
+                        }
+                        .disabled(dashboardLoader.isRefreshing)
+
+                        Button("Make a Starter Dashboard") {
+                            isShowingStarter = true
+                        }
+
+                        if let errorMessage = dashboardLoader.errorMessage {
+                            Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                                .font(.footnote)
+                                .foregroundStyle(.orange)
+                        }
                     }
                 }
             }
@@ -249,13 +282,15 @@ struct ContentView: View {
                 AssistantSettingsSection(configuration: configuration)
             }
 
-            if hasSavedConnection {
-                Section {
-                    Button("Sign Out", role: .destructive) {
-                        isConfirmingSignOut = true
+            if !haClient.isDemo {
+                if hasSavedConnection {
+                    Section {
+                        Button("Sign Out", role: .destructive) {
+                            isConfirmingSignOut = true
+                        }
+                    } footer: {
+                        Text("Removes this Home Assistant connection and its saved credentials from this device.")
                     }
-                } footer: {
-                    Text("Removes this Home Assistant connection and its saved credentials from this device.")
                 }
             }
 
@@ -363,6 +398,7 @@ struct ContentView: View {
         case .cache: return "Last Known Good"
         case .remote: return "Home Assistant"
         case .debugOverride: return "Debug Override File"
+        case .demo: return "Demo"
         }
     }
 

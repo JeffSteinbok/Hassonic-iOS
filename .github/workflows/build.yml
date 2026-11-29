@@ -46,6 +46,13 @@ jobs:
             -only-testing:HassonicTests \
             -quiet
 
+      # The demo household the app bundles matches what writes it.
+      - name: Check the demo household
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow
+          "$RUNNER_TEMP/venv/bin/python" scripts/demo_household.py --check
+
       # The bundled fallback dashboard against the app's real schema.
       - name: Validate the bundled config
         run: scripts/validate_config.sh Hassonic/Config.yaml

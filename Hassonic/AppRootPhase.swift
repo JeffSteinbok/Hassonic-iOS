@@ -45,8 +45,9 @@ enum AppRootPhase: Equatable {
 }
 
 enum AppRootState {
+    /// A Home Assistant sign-in, or the demo standing in for one.
     static var hasSavedConnection: Bool {
-        ConnectionLandingState.initial(
+        DemoMode.isActive || ConnectionLandingState.initial(
             savedURL: KeychainStore.loadURL(),
             savedToken: KeychainStore.loadToken()
         ) == .connection

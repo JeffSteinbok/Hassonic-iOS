@@ -160,12 +160,10 @@ struct RoomMusicSheet: View {
     private func refreshRecents() async {
         guard haClient.connectionState == .connected else { return }
         let accountId = account.entityId
-        #if DEBUG && targetEnvironment(simulator)
         if let demo = DemoMode.recents() {
             recentStore.showDemo(demo, account: accountId)
             return
         }
-        #endif
         let client = haClient
         await recentStore.refreshFromService(account: accountId) { type, id in
             await client.browseMedia(entityId: accountId, mediaContentType: type, mediaContentId: id)

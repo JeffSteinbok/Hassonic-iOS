@@ -1,6 +1,8 @@
-# The dashboard the README screenshots show. A made-up household: nothing
-# here is anyone's real home. scripts/screenshots.py loads it, with the
-# entities it describes, into a simulator.
+# The demo household: what "Try the Demo" shows, and the README and website
+# screenshots. Made up: nothing here is anyone's real home, and there are no
+# third-party logos. The app bundles this folder; scripts/demo_household.py
+# writes the entities and the rest beside it, and scripts/screenshots.py loads
+# the same household into a simulator.
 version: 1
 
 pages:
@@ -33,11 +35,11 @@ pages:
               remote: remote.living_room_tv
               mediaPlayer: media_player.living_room_tv
               apps:
-                - { name: Netflix, color: "#000000" }
+                - { name: Movies, color: "#B3261E" }
                 - { name: Cable, source: HDMI, color: "#5B2BD9" }
-                - { name: Prime Video, color: "#1A98FF" }
-                - { name: HBO Max, color: "#002BE7" }
-                - { name: Hulu, color: "#1CE783" }
+                - { name: Shows, color: "#1A73E8" }
+                - { name: Sports, color: "#0B8043" }
+                - { name: Kids, color: "#F29900" }
             box:
               kind: xfinity
               remote: remote.cable_box
@@ -107,7 +109,6 @@ media:
   provider:
     name: Spotify
     urlScheme: "spotify:"
-    logoAsset: SpotifyLogo
   accounts:
     - id: alex
       displayName: Alex

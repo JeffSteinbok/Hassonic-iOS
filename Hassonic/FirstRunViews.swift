@@ -191,3 +191,32 @@ struct StarterConfigView: View {
         }
     }
 }
+
+/// Across the top of every page while the demo runs, so nobody mistakes the
+/// made-up household for their own.
+struct DemoBanner: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "sparkles")
+                .accessibilityHidden(true)
+            Text("Demo: a made-up home")
+                .font(.footnote.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 8)
+            Button("Exit Demo", action: DemoMode.stop)
+                .font(.footnote.weight(.bold))
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .controlSize(.mini)
+                .accessibilityIdentifier("exitDemo")
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color.indigo.gradient, ignoresSafeAreaEdges: .top)
+        .tint(.white.opacity(0.25))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("demoBanner")
+    }
+}

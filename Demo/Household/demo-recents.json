@@ -1,0 +1,43 @@
+[
+ {
+  "contentId": "demo:album:0",
+  "contentType": "album",
+  "subtitle": "Album",
+  "thumbnail": "{{DEMO}}/recent-0.png",
+  "title": "Long Light"
+ },
+ {
+  "contentId": "demo:playlist:1",
+  "contentType": "playlist",
+  "subtitle": "Playlist",
+  "thumbnail": "{{DEMO}}/recent-1.png",
+  "title": "Morning Coffee"
+ },
+ {
+  "contentId": "demo:playlist:2",
+  "contentType": "playlist",
+  "subtitle": "Playlist",
+  "title": "Road Trip"
+ },
+ {
+  "contentId": "demo:album:3",
+  "contentType": "album",
+  "subtitle": "Album",
+  "thumbnail": "{{DEMO}}/recent-3.png",
+  "title": "Harbor Sessions"
+ },
+ {
+  "contentId": "demo:artist:4",
+  "contentType": "artist",
+  "subtitle": "Artist",
+  "thumbnail": "{{DEMO}}/recent-4.png",
+  "title": "The Lanterns"
+ },
+ {
+  "contentId": "demo:playlist:5",
+  "contentType": "playlist",
+  "subtitle": "Playlist",
+  "thumbnail": "{{DEMO}}/recent-5.png",
+  "title": "Dinner Jazz"
+ }
+]

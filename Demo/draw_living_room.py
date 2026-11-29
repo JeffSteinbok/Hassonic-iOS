@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Draws Demo/living-room.png, the made-up room the screenshots show.
+"""Draws Demo/Household/living-room.png, the made-up room the screenshots show.
 
 A top-down living room in flat shapes, so no real home is in the README:
 oak floor, rug, sofa and armchairs, coffee table, TV console, lamps and
-plants. Hotspot positions in Demo/demo-config.yaml match this layout, so
+plants. Hotspot positions in Demo/Household/demo-config.yaml match this layout, so
 move both together.
 """
 
@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter
 W, H = 1200, 1300
 S = 2  # drawn at twice the size, then scaled down for smooth edges
 WALL = 34
-OUT = Path(__file__).resolve().parent / "living-room.png"
+OUT = Path(__file__).resolve().parent / "Household" / "living-room.png"
 
 image = Image.new("RGB", (W * S, H * S), "#2b2b2e")
 draw = ImageDraw.Draw(image)

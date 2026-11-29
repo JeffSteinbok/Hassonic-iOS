@@ -46,10 +46,7 @@ struct AssistantView: View {
         .presentationDetents([.height(320), .large])
         .presentationDragIndicator(.visible)
         .task(id: configuration) {
-            var demo = false
-            #if DEBUG && targetEnvironment(simulator)
-            demo = DemoMode.directory != nil
-            #endif
+            let demo = DemoMode.isActive
             wantsRecording = startsRecording
             if startsRecording, model.directive?.status == .completed || model.directive?.status == .cancelled {
                 model.clearDirective()

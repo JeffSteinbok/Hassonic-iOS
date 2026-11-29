@@ -2,7 +2,7 @@
 
 """Takes the README's screenshots in a simulator, from a made-up household.
 
-Nothing real is shown: the dashboard is Demo/demo-config.yaml, and the
+Nothing real is shown: the dashboard is Demo/Household/demo-config.yaml, and the
 entities and location history are invented here, timed relative to now so
 "Arrived 40 min ago" and today's history read naturally. They go into the
 app's container, the app launches in demo mode (HASSONIC_DEMO, Debug
@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_settings import app_bundle_id  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-DEMO = REPO / "Demo"
+DEMO = REPO / "Demo" / "Household"
 OUT = REPO / "docs" / "images"
 DERIVED = REPO / "build" / "screenshots"
 DEVICE = "iPhone 17 Pro"
@@ -67,12 +67,21 @@ def run(*args, capture=False):
     return result.stdout.strip() if capture else None
 
 
+# What "now" is for the made-up times. scripts/demo_household.py sets it to
+# the app's fixed reference; a screenshot run leaves it at the real now.
+CLOCK = None
+
+
+def now_utc() -> datetime:
+    return CLOCK or datetime.now(timezone.utc)
+
+
 def stamp(when: datetime) -> str:
     return when.astimezone(timezone.utc).isoformat()
 
 
 def state(entity_id, value, attributes=None, changed=None, updated=None):
-    changed = changed or datetime.now(timezone.utc) - timedelta(hours=3)
+    changed = changed or now_utc() - timedelta(hours=3)
     return {
         "entity_id": entity_id,
         "state": value,
@@ -110,11 +119,11 @@ def entities(now: datetime, album_art: str) -> list:
             "friendly_name": "Home Alarm", "supported_features": 63, "code_arm_required": False}),
         state("media_player.living_room_tv", "on", {
             "friendly_name": "Living Room TV", "source": "TV/HDMI",
-            "source_list": ["TV", "HDMI", "Netflix", "YouTube", "Prime Video", "HBO Max", "Hulu"]}),
+            "source_list": ["TV", "HDMI", "Movies", "News", "Shows", "Sports", "Kids"]}),
         state("remote.living_room_tv", "on", {"friendly_name": "Living Room TV"}),
         state("remote.cable_box", "on", {"friendly_name": "Cable Box"}),
         state("media_player.family_room_tv", "on", {
-            "friendly_name": "Family Room TV", "source": "TV/HDMI", "source_list": ["TV/HDMI", "Netflix", "YouTube"]}),
+            "friendly_name": "Family Room TV", "source": "TV/HDMI", "source_list": ["TV/HDMI", "Movies", "News"]}),
         state("remote.family_room_tv", "on", {"friendly_name": "Family Room TV"}),
         state("remote.family_room_box", "on", {"friendly_name": "Family Room Box"}),
         state("media_player.spotify_alex", "playing", {
@@ -222,12 +231,12 @@ TIMELINE = [
 ]
 
 
-def timeline(demo: Path) -> dict:
+def timeline(demo: Path, today: datetime = None) -> dict:
     """A few days of camera events, at fixed times so "Today" reads the same
     whenever the script runs; each with a drawn key frame."""
     frames = demo / "frames"
     frames.mkdir(exist_ok=True)
-    today = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+    today = today or datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
     events = []
     for index, (days, hour, minute, camera, title, category, description, (sky, ground)) in enumerate(TIMELINE, 1):
         path = frames / f"event-{index}.png"
@@ -370,7 +379,7 @@ def main():
                         help="Show the volume strip a start brings up, for this zone (e.g. media_player.kitchen_speaker)")
     parser.add_argument("--wide-cover", action="store_true", help="Play a 16:9 cover instead of a square one")
     parser.add_argument("--tv-source", metavar="SOURCE",
-                        help="What the Living Room TV is showing, e.g. Netflix (the remote opens on its apps)")
+                        help="What the Living Room TV is showing, e.g. Movies (the remote opens on its apps)")
     parser.add_argument("--music-state", choices=MUSIC_STATES,
                         help="What's playing: nothing (idle), the Kitchen (single), a group, or the Kitchen and a "
                              "speaker on its own (mixed). Default: single")
