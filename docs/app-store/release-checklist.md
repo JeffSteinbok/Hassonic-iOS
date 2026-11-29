@@ -28,20 +28,20 @@ this repo.
       - Bundle ID **net.steinbok.Hassonic**
       - SKU `hassonic`
       - User access: full
-- [ ] **Jeff: decide iPad.** The app is built for iPhone and iPad
-      (`TARGETED_DEVICE_FAMILY = 1,2`), so App Store Connect will want 13"
-      iPad screenshots. Either take them, or ship iPhone-only for 1.0 by
-      setting `TARGETED_DEVICE_FAMILY: "1"` for the app and widgets in
-      `project.yml`.
+- [x] **iPhone only for 1.0** (Jeff, 2026-11-28). Public Debug and Public
+      Release set `APP_DEVICE_FAMILY = 1` in `Config/Public.xcconfig`, which
+      the app and widgets use as `TARGETED_DEVICE_FAMILY`, so the archive's
+      `UIDeviceFamily` is `[1]` and App Store Connect asks for no iPad
+      screenshots. Steinbok Home (Debug, Release) stays iPhone and iPad.
 - [ ] **Fill the listing** from [listing.md](listing.md): subtitle,
       promotional text, description, keywords, URLs, categories, age rating,
       copyright.
 - [ ] **App Privacy** from [privacy-label.md](privacy-label.md): Data Not
       Collected; then publish the label.
-- [ ] **Screenshots** from demo mode: 6.9" iPhone (1320 × 2868) and, if
-      shipping for iPad, 13" iPad. `scripts/screenshots.py --device <UDID>`
-      captures in a simulator of that size. No real home, no Home Assistant
-      logo, no third-party brands.
+- [ ] **Screenshots** from demo mode, iPhone only: 6.9" (1320 × 2868,
+      iPhone 17 Pro Max) and 6.5" (1284 × 2778 or 1242 × 2688). No iPad.
+      `scripts/screenshots.py --device <UDID>` captures in a simulator of
+      that size. No real home, no Home Assistant logo, no third-party brands.
 - [ ] **Review notes** from [review-notes.md](review-notes.md), with Jeff's
       contact details. Sign-in required: No.
 
@@ -60,7 +60,7 @@ this repo.
    with the App Store profiles above and uploads it. `--no-upload` stops at
    an exported `.ipa` to check signing (tried on 2026-11-29: it archives and
    exports, distribution-signed, no push entitlement, background mode `fetch`
-   only). Without `--public` it builds Steinbok Home, as before.
+   only; on 2026-11-28 with `UIDeviceFamily` `[1]`, iPhone only). Without `--public` it builds Steinbok Home, as before.
 4. Wait for processing (App Store Connect → TestFlight). Export compliance is
    answered by the build.
 5. **TestFlight:** internal testers (up to 100 on the team) get it straight

@@ -48,7 +48,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         SWIFT_VERSION: "5.0"
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: $(APP_DEVICE_FAMILY)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Every other AppIcon-*.appiconset ships as an alternate icon, and
         # Xcode lists them in the built Info.plist, which is where the
@@ -178,7 +178,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).Widgets
         SWIFT_VERSION: "5.0"
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: $(APP_DEVICE_FAMILY)
         CODE_SIGN_STYLE: Automatic
         # Shared/ZonesActivityIntents.swift only performs in the app process.
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"

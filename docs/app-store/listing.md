@@ -104,6 +104,10 @@ The first public version of Hassonic.
 From demo mode only (made up, no third-party logos or brand names on
 screen): Music, a room, Home, Remote, Security, People. Never a real home and
 never the Home Assistant logo. `scripts/screenshots.py` takes them in a
-simulator; App Store Connect wants the 6.9" size (1320 × 2868, iPhone 17 Pro
-Max) for iPhone, and iPad sizes if the app ships for iPad (see the
-checklist).
+simulator. 1.0 is iPhone only, so App Store Connect wants iPhone sizes and
+no iPad ones:
+
+| Size | Pixels (portrait) | Simulator |
+|---|---|---|
+| 6.9" | 1320 × 2868 | iPhone 17 Pro Max |
+| 6.5" | 1284 × 2778 or 1242 × 2688 | iPhone 14 Plus (1284 × 2778) |
