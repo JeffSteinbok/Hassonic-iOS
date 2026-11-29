@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title }} · {% endif %}Hassonic</title>
   {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
-  <link rel="icon" href="{{ '/images/icon.png' | relative_url }}">
+  <link rel="icon" href="{{ '/images/logo.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
 </head>
 <body>
   <div class="topbar">
     <div class="inner">
-      <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/images/icon.png' | relative_url }}" alt="">Hassonic</a>
+      <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/images/logo.png' | relative_url }}" alt="">Hassonic</a>
       <nav aria-label="Site">
         <a href="{{ '/setup.html' | relative_url }}"{% if page.url == '/setup.html' %} aria-current="page"{% endif %}>Setup</a>
         <a href="https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md">Dashboard reference</a>

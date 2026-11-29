@@ -16,7 +16,7 @@ for notifications and sensors.
 
 A Home Assistant your iPhone can reach (at home, or from anywhere through Home
 Assistant Cloud or your own address), and an iPhone on iOS 26 or later. Each
-card needs only its own integration; see the [card types](https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md#card-types).
+card needs only its own integration; see the [card types](https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md#cards).
 
 ## Can I try it without Home Assistant?
 
@@ -38,8 +38,8 @@ line that's wrong, and keeps the last good version if a new one breaks. The
 
 ## Is my dashboard file private?
 
-Files in Home Assistant's `www` folder are served at `/local/` without a
-login, to anyone who can reach your Home Assistant. The dashboard holds
+Files in Home Assistant's `www` folder, where the `hassonic` folder goes,
+are served at `/local/` without a login, to anyone who can reach your Home Assistant. The dashboard holds
 entity IDs and names, not passwords, but don't put anything in it you
 wouldn't want seen.
 

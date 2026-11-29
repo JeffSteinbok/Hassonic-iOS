@@ -3,7 +3,7 @@
 A row for one light: its name, an on/off toggle, and whether Home Assistant
 can reach it.
 
-![A page with a light, a thermostat and an awning](../../images/home.png)
+<img src="../images/light.png" width="300" alt="A light card: Porch Lights with an on/off switch">
 
 ## Fields
 
@@ -26,6 +26,21 @@ can reach it.
   icon: torchiere
 ```
 
+## From a real setup
+
+From the [full household example](https://github.com/JeffSteinbok/Hassonic-Household-Template/blob/main/examples/full-household/dashboard.yaml), a real dashboard, anonymized:
+
+```yaml
+- type: light
+  entity: light.family_room_lights
+  title: Family Room Lights
+  icon: torchiere
+
+- type: light
+  entity: light.patio_lights
+  title: Patio Lights
+```
+
 ## Notes
 
 - Works with any `light.*` entity, whatever integration provides it.
@@ -34,4 +49,7 @@ can reach it.
 - For a switch, fan or other device, put it on a [`room`](room.md) card as a
   hotspot instead.
 
-[Back to the dashboard reference](../README.md#card-types)
+<!-- nav -->
+---
+
+← [Defaults](../defaults.md) · [Back to index](../README.md) · [`cover`](cover.md) →

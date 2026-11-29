@@ -6,7 +6,7 @@ number keys, and a page of app tiles. Box: page and channel rockers, a pad
 with OK and A–D, Back, Exit, Guide, Info, its menu key, playback and number
 keys, and for an Xfinity box, a voice key.
 
-![A TV and cable box remote](../../images/remote.png)
+<img src="../images/tv_remote.png" width="300" alt="A TV remote card: the TV panel above the cable box panel">
 
 ## Fields
 
@@ -42,7 +42,7 @@ keys, and for an Xfinity box, a voice key.
     remote: remote.family_room_samsung_tv
     mediaPlayer: media_player.family_room_samsung_tv
     apps:                            # a page of app tiles beside the box's keys
-      - { name: Netflix, color: "#000000", image: /local/apps/netflix.png }
+      - { name: Netflix, color: "#000000", image: /local/hassonic/apps/netflix.png }
       - { name: Xfinity, source: HDMI, script: script.tv_hdmi1, color: "#5B2BD9" } # the box's HDMI port
       - { name: Max, source: HBO Max, color: "#002BE7" }
   box:
@@ -55,7 +55,7 @@ keys, and for an Xfinity box, a voice key.
 
 ## App tiles
 
-![The TV panel and its apps page, with Netflix on screen](../../images/remote-netflix.png)
+<img src="../../images/remote-netflix.png" width="240" alt="The TV panel and its apps page, with Netflix on screen">
 
 Each tile opens an app on the TV. With a `box`, the tiles are a second page
 of the box's panel; see [Which panel is live](#which-panel-is-live).
@@ -65,7 +65,7 @@ of the box's panel; see [Which panel is live](#which-panel-is-live).
 | `name` | string | yes | | The tile's label. |
 | `source` | string | no | `name` | The app exactly as the TV's `source_list` spells it, opened with `media_player.select_source`. A source that's an input (`HDMI`) switches the TV to it, e.g. to the box. |
 | `color` | string `#RRGGBB` | no | none | The tile's brand colour, `#RRGGBB`. Anything else is rejected. |
-| `image` | string (path or URL) | no | none | A logo at a Home Assistant path such as `/local/apps/netflix.png` (a file in `/config/www/apps/`). Without one the tile shows the name on the colour. |
+| `image` | string (path or URL) | no | none | A logo at a Home Assistant path such as `/local/hassonic/apps/netflix.png` (a file in `/config/www/hassonic/apps/`). Without one the tile shows the name on the colour. |
 | `script` | entity ID, `script.*` | no | none | A `script.*` the tile runs with `script.turn_on` instead, e.g. one that sends the TV's IR code for HDMI 1 through a Broadlink. |
 | `key` | string | no | none | A key code sent with `remote.send_command` to the TV's `remote` instead, e.g. `KEY_HDMI2`. With SamsungTV Smart and SmartThings, `ST_HDMI2` selects the port through SmartThings. |
 | `appId` | string | no | none | The TV's own ID for the app (a Tizen app ID on Samsung), opened with `media_player.play_media` and type `app`, for when the integration maps a `source` name to the wrong app. |
@@ -81,6 +81,57 @@ The app on screen gets a ring. Tapping one while the TV is off turns it on
 first (with `power` if set), waits for it, then opens the app. Each tile is
 also a Siri and Shortcuts action: "Open Netflix on the Family Room TV with
 Hassonic".
+
+## From a real setup
+
+From the [full household example](https://github.com/JeffSteinbok/Hassonic-Household-Template/blob/main/examples/full-household/dashboard.yaml), a real dashboard, anonymized:
+
+```yaml
+# One panel per device, both always on screen.
+- type: tv_remote
+  title: Family Room
+  box_sources: [Comcast]
+  tv:
+    kind: samsung
+    remote: remote.family_room_samsung_tv
+    mediaPlayer: media_player.family_room_samsung_tv
+    # IR power toggle through the Broadlink: the network remote can't wake the TV.
+    power: script.family_room_samsung_tv_power_toggle
+    # The apps page beside the Xfinity keys. source is the app's name in the
+    # TV's source_list. The logos aren't included (they're the services'
+    # trademarks): supply your own PNGs in hassonic/apps/, deployed to
+    # /config/www/hassonic/apps/, or drop image: and the tile shows the name.
+    # Xfinity is the cable box, on HDMI 1. The TV's generic HDMI source steps
+    # to the next input each press, and this 2018 Samsung ignores the network
+    # keys KEY_HDMI1/KEY_HDMI2, but its IR codes through the Broadlink work.
+    # So the tile runs script.family_room_samsung_tv_hdmi1 (sends the HDMI 1
+    # IR code via remote.family_room_universal_remote), after waking the TV
+    # if it's off. source: HDMI stays only for app builds older than script
+    # support, which ignore script. For the Xfinity Stream app instead, drop
+    # script and use source: Xfinity Stream.
+    apps:
+    - { name: Netflix, color: "#000000", image: /local/hassonic/apps/netflix.png }
+    - { name: Xfinity, source: HDMI, script: script.family_room_samsung_tv_hdmi1, color: "#6135F6", image: /local/hassonic/apps/xfinity.png }
+    - { name: Prime Video, color: "#0779FF", image: /local/hassonic/apps/primevideo.png }
+    # HBO Max launches only by the new app's ID (3202301029760). The old 2016
+    # app (3201601007230) ignored every remote launch, and select_source
+    # "HBO Max" may hit the old one, so the tile uses appId.
+    - { name: HBO Max, appId: "3202301029760", color: "#002BE7", image: /local/hassonic/apps/hbomax.png }
+    - { name: Hulu, color: "#1CE783", image: /local/hassonic/apps/hulu.png }
+    - { name: Plex, source: "Plex - Free Movies ＆ TV", color: "#1F1F1F", image: /local/hassonic/apps/plex.png }
+    - { name: Apple TV, source: Apple TV, color: "#000000", image: /local/hassonic/apps/appletv.png }
+    - { name: Disney+, source: Disney+, color: "#0E1A6C", image: /local/hassonic/apps/disneyplus.png }
+  box:
+    kind: xfinity
+    remote: remote.xfinity
+    favorites:
+    - { name: Ball game, say: watch the baseball game, icon: baseball.fill }
+    - { name: Football game, say: watch the football game, icon: football.fill }
+    - { name: Baseball, say: show me baseball, icon: baseball }
+    - { name: Football, say: show me football, icon: football }
+  # On the Lock Screen when the page is pinned.
+  lockScreen: [tv.playPause, box.playPause]
+```
 
 ## Which panel is live
 
@@ -133,4 +184,7 @@ The keys are `power`, `volumeUp`, `volumeDown`, `mute`, `up`, `down`,
 `fastForward`, `record`, `keyA`, `keyB`, `keyC`, `keyD`, `lastChannel` and
 `enter`. Anything else is rejected by name.
 
-[Back to the dashboard reference](../README.md#card-types)
+<!-- nav -->
+---
+
+← [`room`](room.md) · [Back to index](../README.md) · [Music](../features/media.md) →
