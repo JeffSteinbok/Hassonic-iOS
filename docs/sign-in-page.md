@@ -33,7 +33,7 @@ One tag in its `<head>`, naming the app's return address:
 
 - `hassonic://auth-callback` is where Home Assistant sends the login code: the
   app's URL scheme, `hassonic`, and the path `auth-callback`. A build with its
-  own scheme (see [Build your own](build-your-own.md)) returns to
+  own scheme (see [Build your own](https://github.com/JeffSteinbok/Hassonic-Household-Template#readme)) returns to
   `<scheme>://auth-callback` instead, so its page must name that. A page can
   carry several tags, one per build.
 - Put the tag near the top. Home Assistant reads only the start of the page.

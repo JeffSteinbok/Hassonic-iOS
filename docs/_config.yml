@@ -8,6 +8,8 @@ exclude:
   - home-assistant-entities.json
   - app-store
   - watch/render.sh
+  # The dashboard reference is read on GitHub, not published here.
+  - dashboard
 defaults:
   - scope:
       path: ""

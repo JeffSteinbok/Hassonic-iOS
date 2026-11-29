@@ -7,7 +7,7 @@ it can.
 The mockups are HTML drawn at real watch sizes from `steinbokhome.yaml`'s rooms,
 favorites and remote. No Watch simulator is paired with the StartMusic iPhone,
 so nothing here is a real SwiftUI preview yet. Their source is
-[`mockups.html`](mockups.html), and [`render.sh`](render.sh) renders it back to
+[`mockups.html`](mockups.html), and [`render.sh`](https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/watch/render.sh) renders it back to
 the PNGs.
 
 ## Summary

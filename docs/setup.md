@@ -15,7 +15,7 @@ dashboard file on it that says what to show. This takes about ten minutes.
 ## 1. Install
 
 Hassonic runs on iPhone with iOS 26 or later. It's coming to the App Store;
-until then you can [build it yourself](build-your-own.md) with Xcode.
+until then you can [build your own](https://github.com/JeffSteinbok/Hassonic-Household-Template#readme) with Xcode.
 
 ## 2. Connect to Home Assistant
 
@@ -66,7 +66,7 @@ mistake, Hassonic keeps the last good version and names the line that's wrong.
 > and names, not passwords, but don't put anything in it you wouldn't want
 > seen. The same goes for room pictures.
 
-The [dashboard reference](configuration.md) covers every card and option.
+The [dashboard reference](https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md) covers every card and option.
 
 ## Troubleshooting
 

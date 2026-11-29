@@ -232,7 +232,7 @@ Roughly in the order discovered, since some of this took real effort to pin down
 ## Configuration
 
 Everything about the claim step is declared under `speakerClaim` in
-`hassonic.yaml` (see [Configuration](configuration.md)). Omit it and the
+`hassonic.yaml` (see [Music](https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/media.md#speakerclaim)). Omit it and the
 step is unavailable: `PlayOnSheet` says so plainly instead of failing at
 something that was never set up. Nothing about it is hardcoded to Alexa; any
 device that takes a spoken command through `media_player.play_media` and

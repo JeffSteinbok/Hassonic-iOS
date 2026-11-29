@@ -2,7 +2,7 @@ import Foundation
 
 /// A first dashboard written from what's on someone's Home Assistant, so a new
 /// user starts from their own lights and thermostats rather than a blank file.
-/// It's plain YAML in the format docs/configuration.md describes: they copy or
+/// It's plain YAML in the format docs/dashboard/README.md describes: they copy or
 /// share it, save it to their `www` folder, and edit from there.
 ///
 /// What goes in:
