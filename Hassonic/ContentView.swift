@@ -28,6 +28,7 @@ struct ContentView: View {
     @State private var clientIDString = ServerSettings.oauthClientID
     @State private var isAuthenticating = false
     @State private var isConfirmingSignOut = false
+    @State private var isShowingStarter = false
     @State private var hasSavedConnection = false
     @StateObject private var oauthClient = HAOAuthClient()
 
@@ -226,6 +227,10 @@ struct ContentView: View {
                     }
                     .disabled(dashboardLoader.isRefreshing)
 
+                    Button("Make a Starter Dashboard") {
+                        isShowingStarter = true
+                    }
+
                     if let errorMessage = dashboardLoader.errorMessage {
                         Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote)
@@ -258,6 +263,9 @@ struct ContentView: View {
         }
         .navigationTitle(AppIdentity.name)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $isShowingStarter) {
+            StarterConfigView()
+        }
         .confirmationDialog(
             "Sign out of Home Assistant?",
             isPresented: $isConfirmingSignOut,

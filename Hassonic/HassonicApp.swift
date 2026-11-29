@@ -185,6 +185,9 @@ struct HassonicApp: App {
     @State private var isStartingConnection = true
     @State private var hasConnected = false
     @State private var isConnectionOverdue = false
+    /// "Look around with an example first" on the No Dashboard screen, for
+    /// this launch.
+    @State private var isLookingAroundWithoutDashboard = false
     @State private var overdueTimer: Task<Void, Never>?
     /// Same key MusicZonesView's account switcher writes.
     @AppStorage(StorageKeys.selectedMediaAccount) private var selectedMediaAccountId: String = ""
@@ -351,6 +354,8 @@ struct HassonicApp: App {
                 onRetry: { Task { await startConnection() } },
                 onSettings: { router.presentedSheet = .settings }
             )
+        case .connected where dashboardLoader.isDashboardMissing && !isLookingAroundWithoutDashboard:
+            NoDashboardView(onLookAround: { isLookingAroundWithoutDashboard = true })
         case .connected:
             TabView(selection: $router.selectedTab) {
                 MusicZonesView()

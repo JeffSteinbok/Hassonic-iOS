@@ -676,4 +676,71 @@ final class AppConfigurationLoaderTests: XCTestCase {
                     entity: light.family_room
         """
     }
+
+    // MARK: No dashboard yet
+
+    private func stubStatus(_ status: Int, body: String = "404: Not Found") {
+        DashboardURLProtocolStub.handler = { request in
+            let response = try XCTUnwrap(
+                HTTPURLResponse(url: try XCTUnwrap(request.url), statusCode: status, httpVersion: nil, headerFields: nil)
+            )
+            return (response, Data(body.utf8))
+        }
+    }
+
+    func testANotFoundFileOnFirstRunMeansNoDashboard() async throws {
+        let bundled = try AppConfigurationParser.parse(Self.yaml(title: "Bundled"))
+        stubStatus(404)
+        let loader = AppConfigurationLoader(configuration: bundled, defaults: defaults, session: session)
+
+        await loader.refresh(baseURLString: "https://example.test", accessToken: nil)
+
+        XCTAssertTrue(loader.isDashboardMissing)
+    }
+
+    func testAWebPageOnFirstRunMeansNoDashboard() async throws {
+        let bundled = try AppConfigurationParser.parse(Self.yaml(title: "Bundled"))
+        stubStatus(200, body: "<!DOCTYPE html><html></html>")
+        let loader = AppConfigurationLoader(configuration: bundled, defaults: defaults, session: session)
+
+        await loader.refresh(baseURLString: "https://example.test", accessToken: nil)
+
+        XCTAssertTrue(loader.isDashboardMissing)
+    }
+
+    func testAFileThatWentMissingKeepsTheLastGoodDashboard() async throws {
+        let cached = try AppConfigurationParser.parse(Self.yaml(title: "Cached"))
+        stubStatus(404)
+        let loader = AppConfigurationLoader(configuration: cached, source: .cache, defaults: defaults, session: session)
+
+        await loader.refresh(baseURLString: "https://example.test", accessToken: nil)
+
+        XCTAssertFalse(loader.isDashboardMissing)
+        XCTAssertNotNil(loader.errorMessage)
+        XCTAssertEqual(loader.configuration.pages[0].title, "Cached")
+    }
+
+    func testOtherFailuresArentNoDashboard() async throws {
+        let bundled = try AppConfigurationParser.parse(Self.yaml(title: "Bundled"))
+        stubStatus(401)
+        let loader = AppConfigurationLoader(configuration: bundled, defaults: defaults, session: session)
+
+        await loader.refresh(baseURLString: "https://example.test", accessToken: nil)
+
+        XCTAssertFalse(loader.isDashboardMissing)
+    }
+
+    func testTheFileArrivingClearsNoDashboard() async throws {
+        let bundled = try AppConfigurationParser.parse(Self.yaml(title: "Bundled"))
+        stubStatus(404)
+        let loader = AppConfigurationLoader(configuration: bundled, defaults: defaults, session: session)
+        await loader.refresh(baseURLString: "https://example.test", accessToken: nil)
+        XCTAssertTrue(loader.isDashboardMissing)
+
+        stubStatus(200, body: Self.yaml(title: "Mine"))
+        await loader.refresh(baseURLString: "https://example.test", accessToken: nil)
+
+        XCTAssertFalse(loader.isDashboardMissing)
+        XCTAssertEqual(loader.configuration.pages[0].title, "Mine")
+    }
 }
