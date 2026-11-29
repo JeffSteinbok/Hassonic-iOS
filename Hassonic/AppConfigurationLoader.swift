@@ -20,6 +20,12 @@ final class AppConfigurationLoader: ObservableObject {
     @Published private(set) var source: DashboardConfigurationSource
     @Published private(set) var errorMessage: String?
     @Published private(set) var isRefreshing = false
+    /// First run: Home Assistant has no dashboard file (a 404, or the web page
+    /// it serves when `www` is new and it hasn't restarted) and no dashboard
+    /// has ever loaded, so the bundled example is all there is. The app shows
+    /// the No Dashboard screen instead. Once one has loaded, a missing file
+    /// is only a banner over the last good one.
+    @Published private(set) var isDashboardMissing = false
 
     private static let cacheKey = StorageKeys.lastKnownGoodConfig
 
@@ -119,6 +125,13 @@ final class AppConfigurationLoader: ObservableObject {
         if applyDebugOverride() {
             return
         }
+#if DEBUG && targetEnvironment(simulator)
+        if usesDebugOverride, DemoMode.isDashboardMissing {
+            errorMessage = "Dashboard config was not updated: \(DashboardRemoteLoadError.httpStatus(404).localizedDescription)"
+            isDashboardMissing = true
+            return
+        }
+#endif
 
         guard let baseURL = URL(string: baseURLString), baseURL.scheme != nil else {
             errorMessage = "Cannot load dashboard configuration because the Home Assistant URL is invalid."
@@ -153,6 +166,7 @@ final class AppConfigurationLoader: ObservableObject {
             appConfiguration = parsed
             source = .remote
             errorMessage = nil
+            isDashboardMissing = false
         } catch is CancellationError {
             // Superseded (a pull-to-refresh let go early, a newer refresh):
             // nothing went wrong, so there's nothing to report.
@@ -170,6 +184,15 @@ final class AppConfigurationLoader: ObservableObject {
                 return
             }
             errorMessage = "Dashboard config was not updated: \(error.localizedDescription)"
+            isDashboardMissing = source == .bundled && Self.meansNoFile(error)
+        }
+    }
+
+    /// A 404, or Home Assistant's frontend page where the file should be.
+    static func meansNoFile(_ error: Error) -> Bool {
+        switch error as? DashboardRemoteLoadError {
+        case .httpStatus(404), .htmlBody: return true
+        default: return false
         }
     }
 
@@ -243,6 +266,7 @@ final class AppConfigurationLoader: ObservableObject {
             appConfiguration = try AppConfigurationParser.parse(overrideYAML)
             source = .debugOverride
             errorMessage = nil
+            isDashboardMissing = false
             appliedOverrideYAML = overrideYAML
         } catch {
             // Leave the dashboard that is on screen alone — the banner names

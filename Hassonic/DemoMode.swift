@@ -20,6 +20,12 @@ enum DemoMode {
         ProcessInfo.processInfo.environment["HASSONIC_DEMO"].map { URL(fileURLWithPath: $0, isDirectory: true) }
     }
 
+    /// HASSONIC_DEMO_NO_DASHBOARD: Home Assistant answers 404 for the
+    /// dashboard file, for the No Dashboard screen. Leave out the override.
+    static var isDashboardMissing: Bool {
+        ProcessInfo.processInfo.environment["HASSONIC_DEMO_NO_DASHBOARD"] != nil
+    }
+
     /// HASSONIC_OPEN_HISTORY: a `person.*` whose history sheet opens with
     /// the People card.
     static var openHistoryFor: String? {
@@ -29,7 +35,8 @@ enum DemoMode {
     /// HASSONIC_OPEN_SHEET: a sheet to open for a screenshot. `room-music`
     /// is a room's Play Music sheet; `play-on` the Music tab's Play On sheet
     /// as it asks when there's no speaker to play on; `browse` Browse;
-    /// `play-something-else` the Music tab's start page, opened while playing.
+    /// `play-something-else` the Music tab's start page, opened while
+    /// playing; `starter` the starter dashboard, from the No Dashboard screen.
     static var openSheet: String? {
         ProcessInfo.processInfo.environment["HASSONIC_OPEN_SHEET"]
     }

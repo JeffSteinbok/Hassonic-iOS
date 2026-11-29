@@ -19,9 +19,15 @@ serves at `/local/`.
    Restart). It only serves `/local/` for a folder that existed when it
    started; skipping this is the usual reason the app says it got "a web page
    instead of the dashboard YAML".
-4. **Create `www/hassonic.yaml`.** Start from the [example](#shape) below or
-   the app's bundled minimal one, `Hassonic/Config.yaml`, and replace the
-   entity IDs with yours (Settings → Devices & services → Entities lists them).
+4. **Create `www/hassonic.yaml`** (or whatever the connect screen's
+   **Dashboard file** says). The quickest start is the app's own: after you
+   sign in with no file there, the app shows **No dashboard found**, and
+   **Make a Starter Dashboard** writes one from your Home Assistant (lights,
+   thermostats, covers, alarms, people, and a Spotify account with your
+   speakers) to copy or share as a file. It's also under Settings →
+   Dashboard Configuration. Or start from the [example](#shape) below and
+   replace the entity IDs with yours (Settings → Devices & services →
+   Entities lists them).
 5. **Check it's served:** open `https://<your-home-assistant>/local/hassonic.yaml`
    in a browser. You should see the YAML, not a login or error page.
 6. **Pull down on any page in Hassonic** to load it (it also reloads on launch
@@ -34,7 +40,9 @@ The app keeps the last configuration that fetched and validated. If a new one is
 invalid or the server returns an error, it keeps the last good one and shows a
 warning naming the problem (see [Troubleshooting](#troubleshooting)). A network
 failure keeps it without a warning, since what's on screen is already the good
-copy. Until the first successful fetch it uses the bundled `Config.yaml`.
+copy. Until the first successful fetch it uses the bundled `Config.yaml`, and
+if Home Assistant says there's no such file, it shows the No dashboard found
+screen instead of that example.
 
 Files in `www` are readable without signing in by anyone who can reach your Home
 Assistant. The config holds entity IDs and names, no secrets, but don't put

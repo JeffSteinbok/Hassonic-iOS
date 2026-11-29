@@ -155,8 +155,10 @@ The app shows nothing of yours until it has a config file:
 2. Make a `www` folder next to `configuration.yaml` if there isn't one, and
    **restart Home Assistant** if you just made it. It only serves folders that
    existed when it started.
-3. Create `www/hassonic.yaml` (or whatever **Dashboard file** says). Start from [`Hassonic/Config.yaml`](Hassonic/Config.yaml)
-   or the [example in the configuration guide](docs/configuration.md), with
+3. Create `www/hassonic.yaml` (or whatever **Dashboard file** says). The
+   app's **No dashboard found** screen makes a starter from your own
+   devices (**Make a Starter Dashboard**, to copy or share). Or start from
+   the [example in the configuration guide](docs/configuration.md), with
    your own entity IDs (Settings → Devices & services → Entities).
 4. Check that `https://<your-home-assistant>/local/hassonic.yaml` opens in a
    browser, then pull down on any page in the app.
