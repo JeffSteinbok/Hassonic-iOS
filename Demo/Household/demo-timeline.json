@@ -1,0 +1,81 @@
+{
+ "events": [
+  {
+   "camera_name": "camera.front_door_high",
+   "category": "package",
+   "description": "A courier in a blue jacket left a brown box on the front step and walked back to a white van.",
+   "end": "2001-01-01T09:20:30+00:00",
+   "key_frame": "{{DEMO}}/frames/event-1.png",
+   "label": null,
+   "start": "2001-01-01T09:20:00+00:00",
+   "title": "Package delivered",
+   "uid": "demo-event-1"
+  },
+  {
+   "camera_name": "camera.backyard_left_fluent",
+   "category": "person",
+   "description": "Someone in a grey hoodie crossed the lawn toward the side gate, then went back inside the house.",
+   "end": "2001-01-01T08:05:30+00:00",
+   "key_frame": "{{DEMO}}/frames/event-2.png",
+   "label": null,
+   "start": "2001-01-01T08:05:00+00:00",
+   "title": "Person in the backyard",
+   "uid": "demo-event-2"
+  },
+  {
+   "camera_name": "camera.driveway_snapshots_2",
+   "category": "vehicle",
+   "description": "A silver hatchback backed out of the driveway and drove off to the left.",
+   "end": "2001-01-01T07:12:30+00:00",
+   "key_frame": "{{DEMO}}/frames/event-3.png",
+   "label": null,
+   "start": "2001-01-01T07:12:00+00:00",
+   "title": "Car leaving",
+   "uid": "demo-event-3"
+  },
+  {
+   "camera_name": "camera.front_door_high",
+   "category": "person",
+   "description": "A person rang the doorbell, waited about a minute, and left a flyer in the door handle.",
+   "end": "2000-12-31T17:42:30+00:00",
+   "key_frame": "{{DEMO}}/frames/event-4.png",
+   "label": null,
+   "start": "2000-12-31T17:42:00+00:00",
+   "title": "Visitor at the door",
+   "uid": "demo-event-4"
+  },
+  {
+   "camera_name": "camera.backyard_left_fluent",
+   "category": "animal",
+   "description": "An orange cat walked along the back fence and jumped down into the neighbour's yard.",
+   "end": "2000-12-31T13:05:30+00:00",
+   "key_frame": "{{DEMO}}/frames/event-5.png",
+   "label": null,
+   "start": "2000-12-31T13:05:00+00:00",
+   "title": "Cat on the fence",
+   "uid": "demo-event-5"
+  },
+  {
+   "camera_name": "camera.driveway_snapshots_2",
+   "category": null,
+   "description": "The driveway was empty; only the trees moved in the wind.",
+   "end": "2000-12-31T06:30:30+00:00",
+   "key_frame": "{{DEMO}}/frames/event-6.png",
+   "label": null,
+   "start": "2000-12-31T06:30:00+00:00",
+   "title": "No activity",
+   "uid": "demo-event-6"
+  },
+  {
+   "camera_name": "camera.front_door_high",
+   "category": "vehicle",
+   "description": "Headlights swept across the porch as a dark SUV pulled into the driveway and parked.",
+   "end": "2000-12-30T21:15:30+00:00",
+   "key_frame": "{{DEMO}}/frames/event-7.png",
+   "label": null,
+   "start": "2000-12-30T21:15:00+00:00",
+   "title": "Car in the driveway",
+   "uid": "demo-event-7"
+  }
+ ]
+}

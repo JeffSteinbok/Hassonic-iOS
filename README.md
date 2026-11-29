@@ -239,10 +239,22 @@ accepts a pull request once they pass.
 scripts/screenshots.py
 ```
 
-Builds the app, loads the made-up household in [`Demo/`](Demo) into a
-simulator, and captures each screen into `docs/images/`. Debug simulator
-builds have a demo mode for this, so no real home ever ends up in a
-screenshot.
+Builds the app, loads the made-up household in [`Demo/Household`](Demo/Household)
+into a simulator, and captures each screen into `docs/images/`, so no real
+home ever ends up in a screenshot.
+
+### Demo mode
+
+**Try the Demo** on the welcome screen shows the same made-up household in
+any build, Release included, for App Review and anyone without Home
+Assistant. Nothing goes over the network: the app bundles `Demo/Household`
+(dashboard, entities, history, camera events, music library and artwork),
+moves its timestamps to now, and answers service calls in memory, so lights
+switch, covers move, the thermostat and alarm change and music plays. A
+banner across the top says it's a demo, with **Exit Demo**. It has no
+third-party logos. After changing the household in `scripts/screenshots.py`,
+run `scripts/demo_household.py` to rewrite the bundled files; CI checks
+they're current.
 
 ### Scripts
 
@@ -255,6 +267,7 @@ screenshot.
 | `scripts/ha_music_flow.py` | Runs the app's speaker-switching flow against your Home Assistant from the command line. |
 | `scripts/add_app_icon.py` | Adds an alternate app icon to the in-app picker. |
 | `scripts/screenshots.py` | Retakes the README screenshots. |
+| `scripts/demo_household.py` | Rewrites the demo household the app bundles (`--check` to compare). |
 | `scripts/testflight.sh` | Archives a Release build and uploads it to TestFlight with your `Local.xcconfig`. |
 
 ---

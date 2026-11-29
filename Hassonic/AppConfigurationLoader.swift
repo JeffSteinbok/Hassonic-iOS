@@ -6,6 +6,8 @@ enum DashboardConfigurationSource: Equatable {
     case remote
     /// Only ever produced by a debug build — see `debugOverrideYAML()`.
     case debugOverride
+    /// The demo household's dashboard (DemoMode), never cached.
+    case demo
 }
 
 @MainActor
@@ -125,6 +127,10 @@ final class AppConfigurationLoader: ObservableObject {
         if applyDebugOverride() {
             return
         }
+        if usesDebugOverride, let demoYAML = DemoMode.configurationYAML() {
+            showDemo(demoYAML)
+            return
+        }
 #if DEBUG && targetEnvironment(simulator)
         if usesDebugOverride, DemoMode.isDashboardMissing {
             errorMessage = "Dashboard config was not updated: \(DashboardRemoteLoadError.httpStatus(404).localizedDescription)"
@@ -186,6 +192,31 @@ final class AppConfigurationLoader: ObservableObject {
             errorMessage = "Dashboard config was not updated: \(error.localizedDescription)"
             isDashboardMissing = source == .bundled && Self.meansNoFile(error)
         }
+    }
+
+    /// The demo's dashboard, in place of Home Assistant's, and not saved as
+    /// the last good one.
+    func showDemo(_ yaml: String) {
+        do {
+            appConfiguration = try AppConfigurationParser.parse(yaml)
+            source = .demo
+            errorMessage = nil
+            isDashboardMissing = false
+        } catch {
+            errorMessage = "The demo dashboard is invalid: \(error.localizedDescription)"
+        }
+    }
+
+    /// Leaving the demo: back to what a fresh launch would show.
+    func leaveDemo() {
+        guard source == .demo else { return }
+        let fallback = bundledYAML ?? ""
+        if let initial = try? Self.selectInitialConfiguration(cachedYAML: defaults.string(forKey: Self.cacheKey), bundledYAML: fallback) {
+            appConfiguration = initial.configuration
+            source = initial.source
+        }
+        errorMessage = nil
+        isDashboardMissing = false
     }
 
     /// A 404, or Home Assistant's frontend page where the file should be.

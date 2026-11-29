@@ -153,11 +153,9 @@ final class RecentMusicStore: ObservableObject {
         }
     }
 
-    #if DEBUG && targetEnvironment(simulator)
     func showDemo(_ items: [RecentMusicItem], account: String) {
         local[account] = items
     }
-    #endif
 
     private func localItems(for account: String) -> [RecentMusicItem] {
         // Not cached on read: that would publish a change from inside a

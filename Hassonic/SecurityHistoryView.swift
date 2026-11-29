@@ -265,22 +265,18 @@ struct SecurityHistoryView: View {
     }
 
     private func imageRequest(for event: LLMVisionEvent) -> URLRequest? {
-        #if DEBUG && targetEnvironment(simulator)
         if DemoMode.directory != nil, let frame = event.keyFrame, let url = URL(string: frame), url.isFileURL {
             return URLRequest(url: url)
         }
-        #endif
         return client?.imageRequest(for: event.keyFrame ?? "")
     }
 
     private func load() async {
-        #if DEBUG && targetEnvironment(simulator)
         if let demo = DemoMode.timeline() {
             events = demo
             loadState = .loaded
             return
         }
-        #endif
         guard let client else { return }
         loadState = .loading
         let result = await client.fetchTimelineEvents(limit: 500, hours: SecurityTimeline.dayCount * 24)

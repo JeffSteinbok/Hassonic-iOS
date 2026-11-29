@@ -1,0 +1,376 @@
+[
+ {
+  "attributes": {
+   "brightness": 200,
+   "friendly_name": "Porch Lights",
+   "supported_color_modes": [
+    "onoff"
+   ]
+  },
+  "entity_id": "light.porch_lights",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "on"
+ },
+ {
+  "attributes": {
+   "brightness": 200,
+   "friendly_name": "Living Room Floor Lamps",
+   "supported_color_modes": [
+    "brightness"
+   ]
+  },
+  "entity_id": "light.living_room_floor_lamps",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "on"
+ },
+ {
+  "attributes": {
+   "brightness": null,
+   "friendly_name": "Living Room Ceiling",
+   "supported_color_modes": [
+    "brightness"
+   ]
+  },
+  "entity_id": "light.living_room_ceiling",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "off"
+ },
+ {
+  "attributes": {
+   "brightness": 200,
+   "friendly_name": "Living Room Table Lamps",
+   "supported_color_modes": [
+    "brightness"
+   ]
+  },
+  "entity_id": "light.living_room_table_lamps",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "on"
+ },
+ {
+  "attributes": {
+   "current_humidity": 45,
+   "current_temperature": 70,
+   "friendly_name": "Thermostat",
+   "hvac_action": "idle",
+   "hvac_modes": [
+    "off",
+    "heat",
+    "cool",
+    "heat_cool"
+   ],
+   "max_temp": 92,
+   "min_temp": 45,
+   "target_temp_high": 74,
+   "target_temp_low": 68
+  },
+  "entity_id": "climate.thermostat",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "heat_cool"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Outdoor Temperature",
+   "unit_of_measurement": "°F"
+  },
+  "entity_id": "sensor.outdoor_temperature",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "61"
+ },
+ {
+  "attributes": {
+   "unit_of_measurement": "°F"
+  },
+  "entity_id": "sensor.living_room_temperature",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "71"
+ },
+ {
+  "attributes": {
+   "unit_of_measurement": "%"
+  },
+  "entity_id": "sensor.living_room_humidity",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "44"
+ },
+ {
+  "attributes": {
+   "current_position": 100,
+   "friendly_name": "Awning",
+   "supported_features": 15
+  },
+  "entity_id": "cover.awning",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "open"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Front Door High"
+  },
+  "entity_id": "camera.front_door_high",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "idle"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Backyard Left Fluent"
+  },
+  "entity_id": "camera.backyard_left_fluent",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "idle"
+ },
+ {
+  "attributes": {
+   "code_arm_required": false,
+   "friendly_name": "Home Alarm",
+   "supported_features": 63
+  },
+  "entity_id": "alarm_control_panel.home_alarm",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "armed_home"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Living Room TV",
+   "source": "TV/HDMI",
+   "source_list": [
+    "TV",
+    "HDMI",
+    "Movies",
+    "News",
+    "Shows",
+    "Sports",
+    "Kids"
+   ]
+  },
+  "entity_id": "media_player.living_room_tv",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "on"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Living Room TV"
+  },
+  "entity_id": "remote.living_room_tv",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "on"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Cable Box"
+  },
+  "entity_id": "remote.cable_box",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "on"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Family Room TV",
+   "source": "TV/HDMI",
+   "source_list": [
+    "TV/HDMI",
+    "Movies",
+    "News"
+   ]
+  },
+  "entity_id": "media_player.family_room_tv",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "on"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Family Room TV"
+  },
+  "entity_id": "remote.family_room_tv",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "on"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Family Room Box"
+  },
+  "entity_id": "remote.family_room_box",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "on"
+ },
+ {
+  "attributes": {
+   "entity_picture": "{{DEMO}}/album.png",
+   "friendly_name": "Spotify Alex",
+   "media_album_name": "Long Light",
+   "media_artist": "The Lanterns",
+   "media_content_id": "demo:track:1",
+   "media_duration": 214,
+   "media_position": 87,
+   "media_position_updated_at": "2001-01-01T12:00:00+00:00",
+   "media_title": "Golden Hour",
+   "source": "Kitchen",
+   "source_list": [
+    "Kitchen",
+    "Living Room",
+    "Office",
+    "Patio",
+    "Downstairs"
+   ],
+   "volume_level": 0.45
+  },
+  "entity_id": "media_player.spotify_alex",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "playing"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Kitchen",
+   "is_volume_muted": false,
+   "volume_level": 0.45
+  },
+  "entity_id": "media_player.kitchen_speaker",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "playing"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Living Room",
+   "is_volume_muted": false,
+   "volume_level": 0.3
+  },
+  "entity_id": "media_player.living_room_speaker",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "idle"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Office",
+   "is_volume_muted": false,
+   "volume_level": 0.25
+  },
+  "entity_id": "media_player.office_speaker",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "idle"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Patio",
+   "is_volume_muted": false,
+   "volume_level": 0.5
+  },
+  "entity_id": "media_player.patio_speaker",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "off"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Downstairs",
+   "is_volume_muted": false,
+   "volume_level": 0.4
+  },
+  "entity_id": "media_player.downstairs",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "idle"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Home",
+   "latitude": 47.6205,
+   "longitude": -122.3493,
+   "radius": 100
+  },
+  "entity_id": "zone.home",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "2"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Work",
+   "latitude": 47.6097,
+   "longitude": -122.3331,
+   "radius": 150
+  },
+  "entity_id": "zone.work",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "1"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Alex Rivera",
+   "latitude": 47.6205,
+   "longitude": -122.3493,
+   "source": "device_tracker.alexs_iphone"
+  },
+  "entity_id": "person.alex",
+  "last_changed": "2001-01-01T09:50:00+00:00",
+  "last_updated": "2001-01-01T09:50:00+00:00",
+  "state": "home"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Sam Rivera",
+   "latitude": 47.6097,
+   "longitude": -122.3331,
+   "source": "device_tracker.sams_iphone"
+  },
+  "entity_id": "person.sam",
+  "last_changed": "2001-01-01T04:35:00+00:00",
+  "last_updated": "2001-01-01T04:35:00+00:00",
+  "state": "Work"
+ },
+ {
+  "attributes": {},
+  "entity_id": "sensor.sams_iphone_geocoded_location",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "400 Pine St\nSeattle WA 98101\nUnited States"
+ },
+ {
+  "attributes": {
+   "friendly_name": "Riley Rivera",
+   "latitude": 47.6806,
+   "longitude": -122.329,
+   "source": "device_tracker.rileys_iphone"
+  },
+  "entity_id": "person.riley",
+  "last_changed": "2001-01-01T11:20:00+00:00",
+  "last_updated": "2001-01-01T11:20:00+00:00",
+  "state": "not_home"
+ },
+ {
+  "attributes": {},
+  "entity_id": "sensor.rileys_iphone_geocoded_location",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "7201 E Green Lake Dr N\nSeattle WA 98115\nUnited States"
+ },
+ {
+  "attributes": {},
+  "entity_id": "sensor.rileys_iphone_activity",
+  "last_changed": "2001-01-01T09:00:00+00:00",
+  "last_updated": "2001-01-01T09:00:00+00:00",
+  "state": "Walking"
+ }
+]

@@ -371,13 +371,11 @@ struct MusicZonesView: View {
 
     private func refreshRecents() async {
         guard let account = selectedAccount?.entityId, haClient.connectionState == .connected else { return }
-        #if DEBUG && targetEnvironment(simulator)
         // Demo mode has no socket to browse with.
         if let demo = DemoMode.recents() {
             recentStore.showDemo(demo, account: account)
             return
         }
-        #endif
         let client = haClient
         await recentStore.refreshFromService(account: account) { type, id in
             await client.browseMedia(entityId: account, mediaContentType: type, mediaContentId: id)

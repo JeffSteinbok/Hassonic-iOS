@@ -40,6 +40,10 @@ targets:
     sources:
       - path: Hassonic
       - path: Shared
+      # The demo household (DemoMode), bundled as a folder named Household.
+      - path: Demo/Household
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)

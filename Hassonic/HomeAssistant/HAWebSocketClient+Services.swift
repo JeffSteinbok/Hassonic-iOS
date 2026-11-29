@@ -40,9 +40,7 @@ extension HAWebSocketClient {
 
     /// Answered by the socket's `result`, or failed if the socket goes first.
     func browseMedia(entityId: String, mediaContentType: String? = nil, mediaContentId: String? = nil) async -> HABrowseMediaResult {
-        #if DEBUG && targetEnvironment(simulator)
-        if let demo = DemoMode.browse(mediaContentId) { return demo }
-        #endif
+        if isDemo, let demo = DemoMode.browse(mediaContentId) { return demo }
         guard connectionState == .connected else {
             return HABrowseMediaResult(success: false, result: nil, error: HAResultError(code: nil, message: "No connection to Home Assistant"))
         }

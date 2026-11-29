@@ -1,0 +1,94 @@
+{
+ "person.sam": [
+  {
+   "attributes": {
+    "latitude": 47.6205,
+    "longitude": -122.3493
+   },
+   "entity_id": "person.sam",
+   "last_changed": "2000-12-31T12:00:00+00:00",
+   "last_updated": "2000-12-31T12:00:00+00:00",
+   "state": "home"
+  },
+  {
+   "attributes": {
+    "latitude": 47.6207,
+    "longitude": -122.3466
+   },
+   "entity_id": "person.sam",
+   "last_changed": "2001-01-01T03:55:00+00:00",
+   "last_updated": "2001-01-01T03:55:00+00:00",
+   "state": "not_home"
+  },
+  {
+   "attributes": {
+    "latitude": 47.618900000000004,
+    "longitude": -122.3439
+   },
+   "entity_id": "person.sam",
+   "last_changed": "2001-01-01T03:55:00+00:00",
+   "last_updated": "2001-01-01T04:01:00+00:00",
+   "state": "not_home"
+  },
+  {
+   "attributes": {
+    "latitude": 47.6171,
+    "longitude": -122.3412
+   },
+   "entity_id": "person.sam",
+   "last_changed": "2001-01-01T03:55:00+00:00",
+   "last_updated": "2001-01-01T04:07:00+00:00",
+   "state": "not_home"
+  },
+  {
+   "attributes": {
+    "latitude": 47.6153,
+    "longitude": -122.3385
+   },
+   "entity_id": "person.sam",
+   "last_changed": "2001-01-01T03:55:00+00:00",
+   "last_updated": "2001-01-01T04:13:00+00:00",
+   "state": "not_home"
+  },
+  {
+   "attributes": {
+    "latitude": 47.6135,
+    "longitude": -122.3358
+   },
+   "entity_id": "person.sam",
+   "last_changed": "2001-01-01T03:55:00+00:00",
+   "last_updated": "2001-01-01T04:19:00+00:00",
+   "state": "not_home"
+  },
+  {
+   "attributes": {
+    "latitude": 47.6097,
+    "longitude": -122.3331
+   },
+   "entity_id": "person.sam",
+   "last_changed": "2001-01-01T04:35:00+00:00",
+   "last_updated": "2001-01-01T04:35:00+00:00",
+   "state": "Work"
+  },
+  {
+   "attributes": {
+    "latitude": 47.6062,
+    "longitude": -122.3321
+   },
+   "entity_id": "person.sam",
+   "last_changed": "2001-01-01T08:05:00+00:00",
+   "last_updated": "2001-01-01T08:05:00+00:00",
+   "state": "not_home"
+  },
+  {
+   "attributes": {
+    "latitude": 47.6097,
+    "longitude": -122.3331
+   },
+   "entity_id": "person.sam",
+   "last_changed": "2001-01-01T08:50:00+00:00",
+   "last_updated": "2001-01-01T08:50:00+00:00",
+   "state": "Work"
+  }
+ ]
+}

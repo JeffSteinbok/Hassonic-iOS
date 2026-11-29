@@ -1,0 +1,227 @@
+{
+ "": {
+  "can_expand": true,
+  "can_play": false,
+  "children": [
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "playlist",
+    "media_class": "directory",
+    "media_content_id": "current_user_playlists",
+    "media_content_type": "current_user_playlists",
+    "thumbnail": null,
+    "title": "Playlists"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "artist",
+    "media_class": "directory",
+    "media_content_id": "current_user_followed_artists",
+    "media_content_type": "current_user_followed_artists",
+    "thumbnail": null,
+    "title": "Artists"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "album",
+    "media_class": "directory",
+    "media_content_id": "current_user_saved_albums",
+    "media_content_type": "current_user_saved_albums",
+    "thumbnail": null,
+    "title": "Albums"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "track",
+    "media_class": "directory",
+    "media_content_id": "current_user_saved_tracks",
+    "media_content_type": "current_user_saved_tracks",
+    "thumbnail": null,
+    "title": "Liked songs"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "podcast",
+    "media_class": "directory",
+    "media_content_id": "current_user_saved_shows",
+    "media_content_type": "current_user_saved_shows",
+    "thumbnail": null,
+    "title": "Podcasts"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "track",
+    "media_class": "directory",
+    "media_content_id": "current_user_recently_played",
+    "media_content_type": "current_user_recently_played",
+    "thumbnail": null,
+    "title": "Recently played"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "artist",
+    "media_class": "directory",
+    "media_content_id": "current_user_top_artists",
+    "media_content_type": "current_user_top_artists",
+    "thumbnail": null,
+    "title": "Top Artists"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "track",
+    "media_class": "directory",
+    "media_content_id": "current_user_top_tracks",
+    "media_content_type": "current_user_top_tracks",
+    "thumbnail": null,
+    "title": "Top Tracks"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "genre",
+    "media_class": "directory",
+    "media_content_id": "categories",
+    "media_content_type": "categories",
+    "thumbnail": null,
+    "title": "Categories"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "playlist",
+    "media_class": "directory",
+    "media_content_id": "featured_playlists",
+    "media_content_type": "featured_playlists",
+    "thumbnail": null,
+    "title": "Featured Playlists"
+   },
+   {
+    "can_expand": true,
+    "can_play": false,
+    "children_media_class": "album",
+    "media_class": "directory",
+    "media_content_id": "new_releases",
+    "media_content_type": "new_releases",
+    "thumbnail": null,
+    "title": "New Releases"
+   }
+  ],
+  "media_class": "directory",
+  "media_content_id": "library",
+  "media_content_type": "spotify://library",
+  "title": "Spotify"
+ },
+ "current_user_followed_artists": {
+  "can_expand": true,
+  "can_play": false,
+  "children": [
+   {
+    "can_expand": true,
+    "can_play": true,
+    "media_class": "artist",
+    "media_content_id": "demo:artist:1",
+    "media_content_type": "spotify://artist",
+    "thumbnail": "{{DEMO}}/browse-artist-1.png",
+    "title": "The Lanterns"
+   },
+   {
+    "can_expand": true,
+    "can_play": true,
+    "media_class": "artist",
+    "media_content_id": "demo:artist:2",
+    "media_content_type": "spotify://artist",
+    "thumbnail": "{{DEMO}}/browse-artist-2.png",
+    "title": "Harbor Lights"
+   },
+   {
+    "can_expand": true,
+    "can_play": true,
+    "media_class": "artist",
+    "media_content_id": "demo:artist:3",
+    "media_content_type": "spotify://artist",
+    "thumbnail": null,
+    "title": "June Avenue"
+   },
+   {
+    "can_expand": true,
+    "can_play": true,
+    "media_class": "artist",
+    "media_content_id": "demo:artist:4",
+    "media_content_type": "spotify://artist",
+    "thumbnail": "{{DEMO}}/browse-artist-4.png",
+    "title": "Paper Kites Club"
+   }
+  ],
+  "children_media_class": "artist",
+  "media_class": "directory",
+  "media_content_id": "current_user_followed_artists",
+  "media_content_type": "current_user_followed_artists",
+  "thumbnail": null,
+  "title": "Artists"
+ },
+ "current_user_playlists": {
+  "can_expand": true,
+  "can_play": false,
+  "children": [
+   {
+    "can_expand": true,
+    "can_play": true,
+    "media_class": "playlist",
+    "media_content_id": "demo:playlist:1",
+    "media_content_type": "spotify://playlist",
+    "thumbnail": "{{DEMO}}/browse-playlist-1.png",
+    "title": "Morning Coffee"
+   },
+   {
+    "can_expand": true,
+    "can_play": true,
+    "media_class": "playlist",
+    "media_content_id": "demo:playlist:2",
+    "media_content_type": "spotify://playlist",
+    "thumbnail": "{{DEMO}}/browse-playlist-2.png",
+    "title": "Focus"
+   },
+   {
+    "can_expand": true,
+    "can_play": true,
+    "media_class": "playlist",
+    "media_content_id": "demo:playlist:3",
+    "media_content_type": "spotify://playlist",
+    "thumbnail": "{{DEMO}}/browse-playlist-3.png",
+    "title": "Dinner Jazz"
+   },
+   {
+    "can_expand": true,
+    "can_play": true,
+    "media_class": "playlist",
+    "media_content_id": "demo:playlist:4",
+    "media_content_type": "spotify://playlist",
+    "thumbnail": null,
+    "title": "Road Trip"
+   },
+   {
+    "can_expand": true,
+    "can_play": true,
+    "media_class": "playlist",
+    "media_content_id": "demo:playlist:5",
+    "media_content_type": "spotify://playlist",
+    "thumbnail": "{{DEMO}}/browse-playlist-5.png",
+    "title": "Rainy Day"
+   }
+  ],
+  "children_media_class": "playlist",
+  "media_class": "directory",
+  "media_content_id": "current_user_playlists",
+  "media_content_type": "current_user_playlists",
+  "thumbnail": null,
+  "title": "Playlists"
+ }
+}

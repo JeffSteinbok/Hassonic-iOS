@@ -139,13 +139,11 @@ enum PersonHistoryLoader {
         urlSession: URLSessionProtocol = URLSession.shared
     ) async throws -> PersonHistory {
         let (start, end) = dayRange(containing: day, calendar: calendar)
-        #if DEBUG && targetEnvironment(simulator)
         if let demo = DemoMode.history(for: entityId) {
             return PersonHistory.build(from: demo.filter {
                 ($0.lastUpdated ?? $0.lastChanged).flatMap(HATimestamp.parse).map { $0 < end } ?? false
             }, start: start, end: end, now: now)
         }
-        #endif
         guard let baseURLString, let baseURL = URL(string: baseURLString), let accessToken else { throw Failure.notSignedIn }
         guard let url = url(baseURL: baseURL, entityId: entityId, start: start, end: min(end, now)) else { throw Failure.notSignedIn }
 

@@ -278,6 +278,16 @@ struct HassonicApp: App {
                     routePendingLink()
                 }
             }
+            // Try the Demo, or Exit Demo.
+            .onReceive(NotificationCenter.default.publisher(for: DemoMode.didChange)) { _ in
+                if DemoMode.isActive {
+                    Task { await startConnection() }
+                } else {
+                    haClient.disconnect()
+                    dashboardLoader.leaveDemo()
+                    router.presentedSheet = nil
+                }
+            }
             .onChange(of: dashboardLoader.configuration) { _, configuration in
                 router.setDashboardPages(configuration.pages)
                 PageShortcuts.update(for: configuration.pages)
@@ -357,21 +367,30 @@ struct HassonicApp: App {
         case .connected where dashboardLoader.isDashboardMissing && !isLookingAroundWithoutDashboard:
             NoDashboardView(onLookAround: { isLookingAroundWithoutDashboard = true })
         case .connected:
-            TabView(selection: $router.selectedTab) {
-                MusicZonesView()
-                    .tabItem { Label("Music", systemImage: "music.note") }
-                    .tag(AppTab.music)
-                let pages = dashboardLoader.configuration.pages.filter { !$0.isRoom }
-                let rooms = dashboardLoader.configuration.pages.filter(\.isRoom)
-                ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
-                    DashboardPageView(
-                        page: page,
-                        isInMoreTab: AppTab.isInMore(tabIndex: index + 1, tabCount: pages.count + 1),
-                        rooms: index == 0 ? rooms : []
-                    )
-                        .tabItem { Label(page.title, systemImage: page.systemIcon) }
-                        .tag(AppTab.dashboard(page.id))
-                }
+            // Above the tabs rather than inset into them, so it never covers a
+            // page's menu.
+            VStack(spacing: 0) {
+                if haClient.isDemo, DemoMode.screenshotDirectory == nil { DemoBanner() }
+                mainTabs
+            }
+        }
+    }
+
+    private var mainTabs: some View {
+        TabView(selection: $router.selectedTab) {
+            MusicZonesView()
+                .tabItem { Label("Music", systemImage: "music.note") }
+                .tag(AppTab.music)
+            let pages = dashboardLoader.configuration.pages.filter { !$0.isRoom }
+            let rooms = dashboardLoader.configuration.pages.filter(\.isRoom)
+            ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
+                DashboardPageView(
+                    page: page,
+                    isInMoreTab: AppTab.isInMore(tabIndex: index + 1, tabCount: pages.count + 1),
+                    rooms: index == 0 ? rooms : []
+                )
+                    .tabItem { Label(page.title, systemImage: page.systemIcon) }
+                    .tag(AppTab.dashboard(page.id))
             }
         }
     }
@@ -390,12 +409,13 @@ struct HassonicApp: App {
         overdueTimer = nil
         isStartingConnection = true
         defer { isStartingConnection = false }
-        #if DEBUG && targetEnvironment(simulator)
-        if let demo = DemoMode.entities() {
+        if DemoMode.isActive, let demo = DemoMode.entities() {
+            if let yaml = DemoMode.configurationYAML() { dashboardLoader.showDemo(yaml) }
             hasSavedConnection = true
-            haClient.showDemo(entities: demo)
+            haClient.showDemo(entities: demo, titles: DemoMode.titles())
             return
         }
+        #if DEBUG && targetEnvironment(simulator)
         HAConnectionBootstrapper.saveCredentialsFromEnvironment()
         #endif
         hasSavedConnection = AppRootState.hasSavedConnection
