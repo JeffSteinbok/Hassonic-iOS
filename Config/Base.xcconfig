@@ -25,4 +25,15 @@ DEVELOPMENT_TEAM =
 // docs/index.html is. `//` starts a comment in an xcconfig, hence `/$()/`.
 HA_OAUTH_CLIENT_ID = https:/$()/jeffsteinbok.github.io/Hassonic-iOS/
 
+// The app's link scheme: <scheme>://music, and <scheme>://auth-callback,
+// which the sign-in page must list. Give a second build on the same phone its
+// own, or iOS sends links to either one. Letters, digits, + - . only.
+APP_URL_SCHEME = hassonic
+
+// Push notifications need a Firebase project (GoogleService-Info.plist) and
+// a relay of your own. NO leaves out Firebase start-up, the permission
+// prompt, the remote-notification background mode and the push entitlement.
+PUSH_ENABLED = YES
+APP_ENTITLEMENTS = Hassonic/Hassonic.entitlements
+
 #include? "Local.xcconfig"

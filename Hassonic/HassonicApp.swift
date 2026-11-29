@@ -72,6 +72,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             ZonesLiveActivityController.shared.cleanUpStale()
         }
 
+        // The public app has no push (PushSupport), so Firebase stays off and
+        // nothing asks for notification permission.
+        guard PushSupport.isEnabled else {
+            Log.push.note("This build has push notifications turned off.")
+            return true
+        }
         guard let configuration = FirebaseConfiguration.load() else {
             Log.push.note("Firebase configuration is missing or invalid; push notifications are disabled.")
             return true
@@ -253,7 +259,7 @@ struct HassonicApp: App {
                     hasConnected = true
                     router.selectConnectedLandingPage(from: dashboardLoader.configuration.pages)
                     #if DEBUG && targetEnvironment(simulator)
-                    // HASSONIC_OPEN_URL: a hassonic:// link to follow once
+                    // HASSONIC_OPEN_URL: an app link to follow once
                     // connected, without iOS's "Open in…?" prompt.
                     if let link = ProcessInfo.processInfo.environment["HASSONIC_OPEN_URL"].flatMap(URL.init(string:)) {
                         router.handle(url: link)

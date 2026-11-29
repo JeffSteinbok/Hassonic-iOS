@@ -2,7 +2,7 @@ import ActivityKit
 import Foundation
 
 /// A page pinned to the Lock Screen: a way back to it, plus a few of its keys.
-/// Tapping it opens hassonic://<pageID>. Started from a button on the page,
+/// Tapping it opens <scheme>://<pageID> (AppURLScheme). Started from a button on the page,
 /// since an app can't start a Live Activity unless it's open.
 struct PinnedPageActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
@@ -64,5 +64,5 @@ struct PinnedPageActivityAttributes: ActivityAttributes {
     /// In display order; empty for a page with nothing worth a key.
     var keys: [Key] = []
 
-    var url: URL? { URL(string: "hassonic://\(pageID)") }
+    var url: URL? { AppURLScheme.url(pageID) }
 }

@@ -3,13 +3,13 @@ import Foundation
 /// Names the app shares with Home Assistant and with earlier installs, kept
 /// in one place. Changing one strands what an existing install saved under it.
 enum AppConstants {
-    /// The config file in Home Assistant's `www` folder, `CONFIG_NAME` in
-    /// Config/Base.xcconfig. The Dev app (Debug builds) reads its own,
-    /// `<name>-dev.yaml`, so trying a change there leaves the release app's
-    /// untouched.
-    static let configFileName = Bundle.main.object(forInfoDictionaryKey: "ConfigFileName") as? String ?? "hassonic.yaml"
+    /// The dashboard file in Home Assistant's `www` folder: what the
+    /// connect screen says, or else `CONFIG_NAME` from Config/*.xcconfig. The
+    /// Dev app (Debug builds) defaults to its own, `<name>-dev.yaml`, so
+    /// trying a change there leaves the release app's untouched.
+    static var configFileName: String { ServerSettings.dashboardFile }
     /// Where Home Assistant serves it, relative to the base URL.
-    static let configURLPath = "local/\(configFileName)"
+    static var configURLPath: String { "local/\(configFileName)" }
 }
 
 /// UserDefaults keys.

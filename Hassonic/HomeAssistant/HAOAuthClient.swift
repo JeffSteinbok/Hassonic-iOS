@@ -4,18 +4,19 @@ import UIKit
 
 /// Handles the HA OAuth2 / IndieAuth login flow using `ASWebAuthenticationSession`.
 ///
-/// The static HTML page at `clientId` (docs/index.html, served by GitHub Pages)
-/// contains:
-///   `<link rel="redirect_uri" href="hassonic://auth-callback">`
-/// which satisfies HA's IndieAuth client verification before it issues an auth code.
-/// The URL comes from `HA_OAUTH_CLIENT_ID` in Config/Base.xcconfig, so a fork
-/// can point at its own copy of the page.
+/// The client ID is the address of a static HTML page (docs/index.html,
+/// served by GitHub Pages, by default) that contains:
+///   `<link rel="redirect_uri" href="<scheme>://auth-callback">`
+/// for this build's scheme (AppURLScheme, `hassonic` unless the build says
+/// otherwise), which satisfies HA's IndieAuth client verification before it issues an auth code.
+/// The default comes from `HA_OAUTH_CLIENT_ID` in Config/*.xcconfig; the
+/// connect screen can change it per server (ServerSettings), so anyone can
+/// host their own copy of the page.
 @MainActor
 final class HAOAuthClient: NSObject, ObservableObject, ASWebAuthenticationPresentationContextProviding {
 
-    static let clientId = Bundle.main.object(forInfoDictionaryKey: "HAOAuthClientID") as? String ?? ""
-    static let redirectURIString = "hassonic://auth-callback"
-    static let callbackScheme = "hassonic"
+    nonisolated static var redirectURIString: String { "\(callbackScheme)://auth-callback" }
+    nonisolated static var callbackScheme: String { AppURLScheme.current }
 
     private var authSession: ASWebAuthenticationSession?
 
@@ -48,8 +49,8 @@ final class HAOAuthClient: NSObject, ObservableObject, ASWebAuthenticationPresen
     /// Opens HA's login page in an `ASWebAuthenticationSession`, exchanges the
     /// returned auth code for tokens, and returns them.  Returns `nil` on
     /// cancellation or any error.
-    func login(baseURL: URL) async -> TokenResponse? {
-        guard let authURL = authorizeURL(for: baseURL) else { return nil }
+    func login(baseURL: URL, clientID: String) async -> TokenResponse? {
+        guard let authURL = authorizeURL(for: baseURL, clientID: clientID) else { return nil }
 
         let callbackURL: URL? = await withCheckedContinuation { continuation in
             let session = ASWebAuthenticationSession(
@@ -70,21 +71,22 @@ final class HAOAuthClient: NSObject, ObservableObject, ASWebAuthenticationPresen
               let code = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false)?
                   .queryItems?.first(where: { $0.name == "code" })?.value else { return nil }
 
-        return await exchangeCode(baseURL: baseURL, code: code)
+        return await exchangeCode(baseURL: baseURL, code: code, clientID: clientID)
     }
 
-    /// A silent refresh with the refresh token saved in the Keychain.
+    /// A silent refresh with the refresh token saved in the Keychain, sent
+    /// with the client ID it was issued to.
     func refreshUsingSavedToken(baseURL: URL) async -> Refresh {
         guard let refreshToken = KeychainStore.loadRefreshToken() else { return .rejected }
-        return await refresh(baseURL: baseURL, refreshToken: refreshToken)
+        return await refresh(baseURL: baseURL, refreshToken: refreshToken, clientID: ServerSettings.oauthClientID)
     }
 
     /// Attempts a silent token refresh.
-    func refresh(baseURL: URL, refreshToken: String) async -> Refresh {
+    func refresh(baseURL: URL, refreshToken: String, clientID: String) async -> Refresh {
         guard var request = tokenRequest(baseURL: baseURL) else { return .rejected }
         request.httpBody = formBody([
             "grant_type": "refresh_token",
-            "client_id": Self.clientId,
+            "client_id": clientID,
             "refresh_token": refreshToken,
         ])
         switch await performTokenRequest(request) {
@@ -96,22 +98,22 @@ final class HAOAuthClient: NSObject, ObservableObject, ASWebAuthenticationPresen
 
     // MARK: - Private helpers
 
-    private func authorizeURL(for baseURL: URL) -> URL? {
+    private func authorizeURL(for baseURL: URL, clientID: String) -> URL? {
         var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
         components?.path = "/auth/authorize"
         components?.queryItems = [
-            URLQueryItem(name: "client_id", value: Self.clientId),
+            URLQueryItem(name: "client_id", value: clientID),
             URLQueryItem(name: "redirect_uri", value: Self.redirectURIString),
             URLQueryItem(name: "response_type", value: "code"),
         ]
         return components?.url
     }
 
-    private func exchangeCode(baseURL: URL, code: String) async -> TokenResponse? {
+    private func exchangeCode(baseURL: URL, code: String, clientID: String) async -> TokenResponse? {
         guard var request = tokenRequest(baseURL: baseURL) else { return nil }
         request.httpBody = formBody([
             "grant_type": "authorization_code",
-            "client_id": Self.clientId,
+            "client_id": clientID,
             "redirect_uri": Self.redirectURIString,
             "code": code,
         ])

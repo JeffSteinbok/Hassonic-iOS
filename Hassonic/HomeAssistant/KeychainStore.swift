@@ -73,28 +73,44 @@ enum KeychainStore {
         load(account: "internalURL")
     }
 
-    /// The Wi-Fi SSID last confirmed to reach the internal URL. Lets
-    /// ConnectionURLResolver skip the reachability probe on future
-    /// reconnects when back on this network.
-    static func saveTrustedSSID(_ ssid: String) {
-        save(ssid, account: "trustedSSID")
+    /// The dashboard file in the server's www folder, saved only when it isn't
+    /// the build's default. See ServerSettings.
+    static func saveDashboardFile(_ name: String?) {
+        if let name { save(name, account: "dashboardFile") } else { delete(account: "dashboardFile") }
     }
 
-    static func loadTrustedSSID() -> String? {
-        load(account: "trustedSSID")
+    static func loadDashboardFile() -> String? {
+        load(account: "dashboardFile")
+    }
+
+    /// The sign-in client ID the saved tokens were issued to, saved only when
+    /// it isn't the build's default. See ServerSettings.
+    static func saveOAuthClientID(_ clientID: String?) {
+        if let clientID { save(clientID, account: "oauthClientID") } else { delete(account: "oauthClientID") }
+    }
+
+    static func loadOAuthClientID() -> String? {
+        load(account: "oauthClientID")
+    }
+
+    private static func delete(account: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account
+        ]
+        SecItemDelete(query as CFDictionary)
     }
 
     /// Removes everything stored here: both tokens, the external and internal
-    /// URLs, the push relay URL and the trusted Wi-Fi name. Called on sign-out.
+    /// URLs, the push relay URL, the dashboard file and the sign-in client ID.
+    /// Called on sign-out. `trustedSSID` is what older builds saved for the
+    /// Wi-Fi check, removed so it doesn't linger.
     static func deleteAll() {
-        let accounts = ["accessToken", "refreshToken", "baseURL", "pushRelayURL", "internalURL", "trustedSSID"]
-        for account in accounts {
-            let query: [String: Any] = [
-                kSecClass as String: kSecClassGenericPassword,
-                kSecAttrService as String: service,
-                kSecAttrAccount as String: account
-            ]
-            SecItemDelete(query as CFDictionary)
-        }
+        let accounts = [
+            "accessToken", "refreshToken", "baseURL", "pushRelayURL", "internalURL",
+            "dashboardFile", "oauthClientID", "trustedSSID",
+        ]
+        accounts.forEach(delete(account:))
     }
 }

@@ -3,10 +3,20 @@ options:
   deploymentTarget:
     # Built and tested on iOS 26 only, so there's no older layout to maintain.
     iOS: "26.0"
-# Bundle IDs, team and sign-in page: see Config/Base.xcconfig.
+# Bundle IDs, team and sign-in page: see Config/Base.xcconfig. Debug and
+# Release build the app as Local.xcconfig says (Steinbok Home, for Jeff);
+# Public Debug and Public Release build the public Hassonic app
+# (Config/Public.xcconfig), with the "Hassonic Public" scheme.
+configs:
+  Debug: debug
+  Release: release
+  Public Debug: debug
+  Public Release: release
 configFiles:
   Debug: Config/Base.xcconfig
   Release: Config/Base.xcconfig
+  Public Debug: Config/Public.xcconfig
+  Public Release: Config/Public.xcconfig
 settings:
   base:
     # Project-level so the widget extension always matches the app — an
@@ -44,18 +54,19 @@ targets:
         ENABLE_PREVIEWS: YES
         DEVELOPMENT_ASSET_PATHS: "\"Hassonic/Preview Content\""
         CODE_SIGN_STYLE: Automatic
-        CODE_SIGN_ENTITLEMENTS: Hassonic/Hassonic.entitlements
+        CODE_SIGN_ENTITLEMENTS: $(APP_ENTITLEMENTS)
         APP_DISPLAY_NAME: $(APP_NAME)
         CONFIG_FILE_NAME: $(CONFIG_NAME).yaml
       configs:
         # Debug installs beside the TestFlight build as its own app: its own
         # bundle ID, name, DEV-bannered icon and config file. Archives are
         # Release, so TestFlight never sees these.
-        Debug:
+        Debug: &appDebug
           PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).dev
           APP_DISPLAY_NAME: $(APP_NAME) Dev
           CONFIG_FILE_NAME: $(CONFIG_NAME)-dev.yaml
           ASSETCATALOG_COMPILER_APPICON_NAME: DevAppIcon
+        Public Debug: *appDebug
     dependencies:
       - target: HassonicWidgets
       - package: FirebaseMessaging
@@ -90,12 +101,17 @@ targets:
         BuildTimestamp: "unknown"
         BuildConfiguration: "unknown"
         CFBundleURLTypes:
-          # hassonic:// for links and the OAuth redirect, which the sign-in
-          # page names.
+          # APP_URL_SCHEME (hassonic unless the build says otherwise) for
+          # links and the OAuth redirect, which the sign-in page names.
           - CFBundleURLSchemes:
-              - hassonic
+              - $(APP_URL_SCHEME)
             CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
         HAOAuthClientID: "$(HA_OAUTH_CLIENT_ID)"
+        # AppURLScheme reads this, so links match CFBundleURLSchemes.
+        HassonicURLScheme: "$(APP_URL_SCHEME)"
+        # PushSupport reads this; with NO, Generate Build Metadata also drops
+        # remote-notification below.
+        HassonicPushEnabled: "$(PUSH_ENABLED)"
         UIBackgroundModes:
           - remote-notification
           # The background refresh that ends a speaker Live Activity once
@@ -137,6 +153,17 @@ targets:
           set_plist_value "BuildGitShortSHA" "${SHORT_SHA}"
           set_plist_value "BuildTimestamp" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           set_plist_value "BuildConfiguration" "${CONFIGURATION:-unknown}"
+
+          # No push, no remote-notification background mode: App Review
+          # questions a mode the app never uses.
+          if [ "${PUSH_ENABLED:-YES}" != "YES" ]; then
+            count=$(/usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "${PLIST_PATH}" | grep -c '^    ' || true)
+            for ((i = count - 1; i >= 0; i--)); do
+              if [ "$(/usr/libexec/PlistBuddy -c "Print :UIBackgroundModes:$i" "${PLIST_PATH}")" = "remote-notification" ]; then
+                /usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes:$i" "${PLIST_PATH}"
+              fi
+            done
+          fi
   HassonicWidgets:
     type: app-extension
     platform: iOS
@@ -154,15 +181,18 @@ targets:
         APP_DISPLAY_NAME: $(APP_NAME)
       configs:
         # An extension's ID has to sit under its app's.
-        Debug:
+        Debug: &widgetsDebug
           PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).dev.Widgets
           APP_DISPLAY_NAME: $(APP_NAME) Dev
+        Public Debug: *widgetsDebug
     info:
       path: HassonicWidgets/Info.plist
       properties:
         CFBundleDisplayName: "$(APP_DISPLAY_NAME)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        # The Live Activities' links into the app; see AppURLScheme.
+        HassonicURLScheme: "$(APP_URL_SCHEME)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
   HassonicTests:
@@ -193,14 +223,45 @@ targets:
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
 schemes:
+  # Steinbok Home (or whatever Local.xcconfig says).
   Hassonic:
     build:
       targets:
         Hassonic: all
         HassonicTests: [test]
         HassonicUITests: [test]
+    run:
+      config: Debug
     test:
+      config: Debug
       gatherCoverageData: false
       targets:
         - name: HassonicTests
         - name: HassonicUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+  # The public Hassonic app, Config/Public.xcconfig.
+  Hassonic Public:
+    build:
+      targets:
+        Hassonic: all
+        HassonicTests: [test]
+        HassonicUITests: [test]
+    run:
+      config: Public Debug
+    test:
+      config: Public Debug
+      gatherCoverageData: false
+      targets:
+        - name: HassonicTests
+        - name: HassonicUITests
+    profile:
+      config: Public Release
+    analyze:
+      config: Public Debug
+    archive:
+      config: Public Release

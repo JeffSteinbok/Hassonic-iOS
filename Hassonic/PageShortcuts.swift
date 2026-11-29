@@ -6,7 +6,7 @@ import UIKit
 
 // Ways into a page from outside the app: an "Open Page" action for Shortcuts,
 // Siri, Spotlight and the Action button, and quick actions on the app icon.
-// All of them end in the page's `hassonic://<id>` link.
+// All of them end in the page's `<scheme>://<id>` link (AppURLScheme).
 
 /// A page a shortcut can open: Music, or any page or room in the config.
 struct AppPage: AppEntity, Codable, Hashable {
@@ -21,7 +21,7 @@ struct AppPage: AppEntity, Codable, Hashable {
         DisplayRepresentation(title: "\(title)", image: .init(systemName: systemIcon))
     }
 
-    var url: URL { URL(string: "hassonic://\(id)") ?? URL(string: "hassonic://music")! }
+    var url: URL { AppURLScheme.url(id) ?? AppURLScheme.url("music")! }
 
     static let music = AppPage(id: "music", title: "Music", systemIcon: "music.note")
 
