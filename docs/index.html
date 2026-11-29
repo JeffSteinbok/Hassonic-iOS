@@ -18,14 +18,14 @@
   <meta property="og:title" content="Hassonic">
   <meta property="og:description" content="An unofficial, native iPhone app for Home Assistant, laid out in one YAML file.">
   <meta property="og:image" content="https://jeffsteinbok.github.io/Hassonic-iOS/images/music.png">
-  <link rel="icon" href="images/icon.png">
+  <link rel="icon" href="images/logo.png">
   <link rel="apple-touch-icon" href="images/icon.png">
   <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
   <div class="topbar">
     <div class="inner">
-      <a class="brand" href="./"><img src="images/icon.png" alt="">Hassonic</a>
+      <a class="brand" href="./"><img src="images/logo.png" alt="">Hassonic</a>
       <nav aria-label="Site">
         <a href="setup.html">Setup</a>
         <a href="https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md">Dashboard reference</a>
@@ -39,7 +39,7 @@
 
   <main>
     <section class="hero">
-      <img class="icon" src="images/icon.png" alt="" width="120" height="120">
+      <img class="icon" src="images/logo.png" alt="" width="120" height="120">
       <h1>Hassonic</h1>
       <p class="tagline">A native iPhone app for your Home Assistant home. Music in every room, rooms you can tap, a real TV remote, and where everyone is, all laid out in one YAML file you control.</p>
       <div class="buttons">
@@ -93,10 +93,10 @@
 
     <h2>Getting started</h2>
     <ol class="steps">
-      <li><strong>Install Hassonic</strong> on an iPhone with iOS 26 or later. It's coming to the App Store; until then, <a href="#build-your-own">build it with Xcode</a>.</li>
+      <li><strong>Install Hassonic</strong> on an iPhone with iOS 26 or later. It's coming to the App Store. No Mac or Xcode needed; for a fully customized app, see <a href="#build-your-own">Build your own</a>.</li>
       <li><strong>Connect.</strong> Tap Get Started, enter your Home Assistant's address and log in on its own sign-in page.</li>
       <li><strong>Make your dashboard.</strong> With no dashboard yet, the app offers a starter made from your lights, thermostats, covers, people and speakers. Copy or share it.</li>
-      <li><strong>Save it</strong> as <code>hassonic.yaml</code> in the <code>www</code> folder next to <code>configuration.yaml</code>, then pull down in the app.</li>
+      <li><strong>Save it</strong> as <code>dashboard.yaml</code> in a <code>hassonic</code> folder inside <code>www</code>, next to <code>configuration.yaml</code>: <code>/config/www/hassonic/dashboard.yaml</code>. Then pull down in the app.</li>
     </ol>
     <p>The <a href="setup.html">setup guide</a> walks through each step, and the <a href="https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md">dashboard reference</a> covers every card and option.</p>
 

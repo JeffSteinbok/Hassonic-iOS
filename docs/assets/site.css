@@ -46,7 +46,7 @@ img { max-width: 100%; }
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
-.brand img { width: 28px; height: 28px; border-radius: 7px; }
+.brand img { width: 28px; height: 28px; }
 .topbar nav { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; margin-left: auto; font-size: 15px; }
 .topbar nav a { color: var(--muted); text-decoration: none; }
 .topbar nav a:hover, .topbar nav a[aria-current] { color: var(--text); }
@@ -57,7 +57,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 0 16px 64px; }
 
 /* Landing */
 .hero { text-align: center; padding: 56px 0 24px; }
-.hero .icon { width: 120px; height: 120px; border-radius: 27px; box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+.hero .icon { width: 120px; height: 120px; }
 .hero h1 { font-size: clamp(40px, 8vw, 60px); letter-spacing: -0.03em; line-height: 1.05; margin: 20px 0 10px; }
 .tagline { font-size: clamp(19px, 3.2vw, 23px); color: var(--muted); max-width: 620px; margin: 0 auto 24px; }
 .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }

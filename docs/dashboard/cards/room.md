@@ -2,9 +2,9 @@
 
 A picture of a room with a button on each device, placed where the device is.
 Lights glow when they're on. It lives on a room page; see
-[Rooms](../README.md#rooms).
+[Rooms](../structure.md#rooms).
 
-![A room: a picture with a button on each device](../../images/room.png)
+<img src="../images/room.png" width="300" alt="A room card: a living room picture with buttons on its lights and speaker">
 
 ## Fields
 
@@ -12,7 +12,7 @@ Lights glow when they're on. It lives on a room page; see
 |---|---|---|---|---|
 | `type` | string | yes | | `room` |
 | `title` | string | no | none | A name for the card. |
-| `image` | string (path or URL) | yes | | The picture: a path on Home Assistant (`/local/…` is its `www` folder, so `/local/rooms/kitchen.png` is `/config/www/rooms/kitchen.png`) or a full URL. |
+| `image` | string (path or URL) | yes | | The picture: a path on Home Assistant (`/local/…` is its `www` folder, so `/local/hassonic/rooms/kitchen.png` is `/config/www/hassonic/rooms/kitchen.png`) or a full URL. |
 | `hotspots` | list | yes | | One button each; see below. |
 | `status` | list of `{entity, label?}` | no | none | Chips above the picture, each an entity's state, with an optional `label` (string). |
 | `actions` | list | no | none | Buttons under the picture; see below. |
@@ -47,7 +47,7 @@ Lights glow when they're on. It lives on a room page; see
   sections:
     - cards:
         - type: room
-          image: /local/rooms/kitchen.png
+          image: /local/hassonic/rooms/kitchen.png
           hotspots:
             - { entity: light.kitchen_pendants, x: 0.42, y: 0.12 }
             - { entity: water_heater.upper_oven, x: 0.8, y: 0.35, size: large }
@@ -56,6 +56,46 @@ Lights glow when they're on. It lives on a room page; see
             - { entity: sensor.kitchen_air_quality, label: Air }
           actions:
             - { name: All off, icon: power, off: [light.kitchen_pendants] }
+```
+
+## From a real setup
+
+The main bedroom from the [full household example](https://github.com/JeffSteinbok/Hassonic-Household-Template/blob/main/examples/full-household/dashboard.yaml), a real dashboard, anonymized:
+
+```yaml
+- id: main_bedroom
+  title: Main Bedroom
+  system_icon: bed.double.fill
+  room: true
+  sections:
+  - cards:
+    - type: room
+      title: Main Bedroom
+      image: /local/hassonic/rooms/main_bedroom.png
+      hotspots:
+      - { entity: light.main_bedroom_bedside_torches, icon: torchiere, x: 0.0886, y: 0.1055 }
+      - { entity: light.main_bedroom_bedside_torches, icon: torchiere, x: 0.9030, y: 0.1055 }
+      - { entity: light.main_bedroom_cans, icon: light.recessed.fill, x: 0.4321, y: 0.1899 }
+      - { entity: light.main_bedroom_cans, icon: light.recessed.fill, x: 0.5654, y: 0.1899 }
+      - { entity: fan.main_bedroom_ceiling_fan, icon: fan.ceiling.fill, size: large, x: 0.4996, y: 0.6631 }
+      - { entity: light.main_bedroom_ceiling_fan_light, icon: fan.and.light.ceiling.fill, x: 0.6498, y: 0.6631 }
+      - { entity: light.main_bedroom_dresser_torch, icon: torchiere, x: 0.9283, y: 0.8500 }
+      - { entity: media_player.main_bedroom, x: 0.6414, y: 0.8968 }
+      - { entity: fan.main_bedroom_fan, label: Tower Fan, x: 0.8776, y: 0.7347 }
+      status:
+      - { entity: sensor.main_bedroom_temperature }
+      actions:
+      - name: Lights Off
+        icon: lightbulb.slash.fill
+        off: [light.main_bedroom_bedside_torches, light.main_bedroom_cans, light.main_bedroom_dresser_torch, light.main_bedroom_ceiling_fan_light]
+      - name: Reading
+        icon: book.fill
+        on: [light.main_bedroom_bedside_torches]
+        off: [light.main_bedroom_cans, light.main_bedroom_dresser_torch, light.main_bedroom_ceiling_fan_light]
+      - name: Bedtime
+        icon: moon.fill
+        on: [fan.main_bedroom_ceiling_fan]
+        off: [light.main_bedroom_bedside_torches, light.main_bedroom_cans, light.main_bedroom_dresser_torch, light.main_bedroom_ceiling_fan_light]
 ```
 
 ## Notes
@@ -69,4 +109,7 @@ Lights glow when they're on. It lives on a room page; see
 - A photo or a floor-plan render both work. Pictures in `www` are public, like
   the dashboard file.
 
-[Back to the dashboard reference](../README.md#card-types)
+<!-- nav -->
+---
+
+← [`people`](people.md) · [Back to index](../README.md) · [`tv_remote`](tv_remote.md) →

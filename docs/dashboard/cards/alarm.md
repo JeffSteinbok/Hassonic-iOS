@@ -3,7 +3,7 @@
 An alarm panel: its status, a button for each arm mode it supports, and a
 disarm that asks first.
 
-![The alarm and the camera timeline](../../images/security.png)
+<img src="../images/alarm.png" width="300" alt="An alarm card: Armed Home, with Home, Away and Night buttons">
 
 ## Fields
 
@@ -21,6 +21,15 @@ disarm that asks first.
   title: Alarm
 ```
 
+## From a real setup
+
+From the [full household example](https://github.com/JeffSteinbok/Hassonic-Household-Template/blob/main/examples/full-household/dashboard.yaml), a real dashboard, anonymized:
+
+```yaml
+- type: alarm
+  entity: alarm_control_panel.home_security_system
+```
+
 ## Notes
 
 - The arm buttons (Home, Away, Night and so on) come from the panel's
@@ -30,4 +39,7 @@ disarm that asks first.
 - It pairs well with an [`llm_vision_timeline`](llm_vision_timeline.md) on a
   Security page.
 
-[Back to the dashboard reference](../README.md#card-types)
+<!-- nav -->
+---
+
+← [`thermostat`](thermostat.md) · [Back to index](../README.md) · [`llm_vision_timeline`](llm_vision_timeline.md) →

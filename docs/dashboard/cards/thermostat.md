@@ -4,7 +4,7 @@ A thermostat: the inside temperature and humidity, the outside temperature, a
 Heating, Cooling or Idle pill, the setpoint with − and +, and the modes the
 thermostat offers.
 
-![A page with a light, a thermostat and an awning](../../images/home.png)
+<img src="../images/thermostat.png" width="300" alt="A thermostat card: 70° inside, heat to 68° and cool to 74°, in Auto">
 
 ## Fields
 
@@ -29,6 +29,17 @@ thermostat offers.
   compact: true
 ```
 
+## From a real setup
+
+From the [full household example](https://github.com/JeffSteinbok/Hassonic-Household-Template/blob/main/examples/full-household/dashboard.yaml), a real dashboard, anonymized:
+
+```yaml
+- type: thermostat
+  entity: climate.my_ecobee
+  title: Thermostat
+  outside: sensor.outdoor_weather_temperature
+```
+
 ## Notes
 
 - Works with any `climate.*` entity: ecobee, Nest, generic thermostats and so on.
@@ -38,4 +49,7 @@ thermostat offers.
   are one change in Home Assistant.
 - The mode buttons are the ones the thermostat reports (Heat, Cool, Auto, Off).
 
-[Back to the dashboard reference](../README.md#card-types)
+<!-- nav -->
+---
+
+← [`cover`](cover.md) · [Back to index](../README.md) · [`alarm`](alarm.md) →
