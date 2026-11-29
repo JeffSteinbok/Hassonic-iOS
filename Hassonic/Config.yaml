@@ -5,7 +5,7 @@
 # shipping one person's entities here would make their setup everyone's
 # default. Put the real thing at /local/hassonic.yaml on Home Assistant.
 #
-# See docs/configuration.md.
+# See docs/dashboard/README.md.
 
 version: 1
 

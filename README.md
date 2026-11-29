@@ -100,8 +100,11 @@ Run it in a simulator straight away: with no other settings it builds as
 
 ### 2. Give it your own app ID (to run on your iPhone)
 
-Apple needs every app to have an ID that belongs to you. Make your settings
-file and fill it in:
+Apple needs every app to have an ID that belongs to you. Building it for a
+household of your own? Start from the
+[Hassonic Household Template](https://github.com/JeffSteinbok/Hassonic-Household-Template),
+which keeps your settings, dashboard and pictures in a repo of their own and
+links them in. Otherwise, make your settings file here and fill it in:
 
 ```bash
 cp Config/Local.xcconfig.example Config/Local.xcconfig
@@ -161,7 +164,7 @@ The app shows nothing of yours until it has a config file:
 3. Create `www/hassonic.yaml` (or whatever **Dashboard file** says). The
    app's **No dashboard found** screen makes a starter from your own
    devices (**Make a Starter Dashboard**, to copy or share). Or start from
-   the [example in the configuration guide](docs/configuration.md), with
+   the [example in the dashboard reference](docs/dashboard/README.md#the-file-at-a-glance), with
    your own entity IDs (Settings → Devices & services → Entities).
 4. Check that `https://<your-home-assistant>/local/hassonic.yaml` opens in a
    browser, then pull down on any page in the app.
@@ -170,8 +173,8 @@ The app shows nothing of yours until it has a config file:
 
 ## Configuration
 
-[**The configuration guide**](docs/configuration.md) covers every card type
-and option. A small example:
+[**The dashboard reference**](docs/dashboard/README.md) covers every
+[card type](docs/dashboard/README.md#card-types) and option, one page per card. A small example:
 
 ```yaml
 version: 1

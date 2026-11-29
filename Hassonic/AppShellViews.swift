@@ -12,7 +12,7 @@ enum AppIdentity {
 
     static let sourceURL = URL(string: "https://github.com/JeffSteinbok/Hassonic-iOS")!
     /// Every card and option.
-    static let configurationGuideURL = URL(string: "https://jeffsteinbok.github.io/Hassonic-iOS/configuration.html")!
+    static let configurationGuideURL = URL(string: "https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md")!
     /// Making the www folder and putting the dashboard file in it.
     static let setupGuideURL = URL(string: "https://jeffsteinbok.github.io/Hassonic-iOS/setup.html#dashboard")!
 }

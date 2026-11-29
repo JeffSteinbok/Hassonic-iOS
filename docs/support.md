@@ -30,7 +30,8 @@ rather keep it private.
 ## Before you ask
 
 - [Setup](setup.md), including troubleshooting
-- [Dashboard reference](configuration.md)
+- [Dashboard reference](https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md)
+- [Questions](faq.md)
 - [Hosting your own sign-in page](sign-in-page.md)
 
 Hassonic is unofficial and isn't affiliated with Home Assistant, Nabu Casa or

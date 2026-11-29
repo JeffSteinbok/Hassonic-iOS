@@ -9,7 +9,7 @@
     naming the app's return address before it hands over a login code. Home
     Assistant only reads the start of the page, so the tag sits first.
     CI (.github/workflows/pages.yml) fails if it goes missing.
-    A fork can publish its own copy; see build-your-own.md and sign-in-page.md.
+    A build of your own can publish its own copy; see sign-in-page.md.
   -->
   <link rel="redirect_uri" href="hassonic://auth-callback">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,10 +28,11 @@
       <a class="brand" href="./"><img src="images/icon.png" alt="">Hassonic</a>
       <nav aria-label="Site">
         <a href="setup.html">Setup</a>
-        <a href="configuration.html">Dashboard reference</a>
+        <a href="https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md">Dashboard reference</a>
+        <a href="faq.html">FAQ</a>
         <a href="privacy.html">Privacy</a>
         <a href="support.html">Support</a>
-        <a href="https://github.com/JeffSteinbok/Hassonic-iOS">GitHub</a>
+        <a class="github" href="https://github.com/JeffSteinbok/Hassonic-iOS" aria-label="Hassonic on GitHub" title="Hassonic on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
       </nav>
     </div>
   </div>
@@ -92,40 +93,27 @@
 
     <h2>Getting started</h2>
     <ol class="steps">
-      <li><strong>Install Hassonic</strong> on an iPhone with iOS 26 or later. It's coming to the App Store; until then, <a href="build-your-own.html">build it with Xcode</a>.</li>
+      <li><strong>Install Hassonic</strong> on an iPhone with iOS 26 or later. It's coming to the App Store; until then, <a href="#build-your-own">build it with Xcode</a>.</li>
       <li><strong>Connect.</strong> Tap Get Started, enter your Home Assistant's address and log in on its own sign-in page.</li>
       <li><strong>Make your dashboard.</strong> With no dashboard yet, the app offers a starter made from your lights, thermostats, covers, people and speakers. Copy or share it.</li>
       <li><strong>Save it</strong> as <code>hassonic.yaml</code> in the <code>www</code> folder next to <code>configuration.yaml</code>, then pull down in the app.</li>
     </ol>
-    <p>The <a href="setup.html">setup guide</a> walks through each step, and the <a href="configuration.html">dashboard reference</a> covers every card and option.</p>
+    <p>The <a href="setup.html">setup guide</a> walks through each step, and the <a href="https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md">dashboard reference</a> covers every card and option.</p>
+
+    <h2 id="build-your-own">Build your own</h2>
+    <p>Hassonic is MIT licensed, and a household can build it as its own app: its own name, icon and app ID, its own dashboard, signed with its own Apple developer account. Start from the <a href="https://github.com/JeffSteinbok/Hassonic-Household-Template#readme">Hassonic Household Template</a> on GitHub, which holds just what makes a build yours and walks through the rest.</p>
 
     <h2>Questions</h2>
-    <details class="faq"><summary>Is this the official Home Assistant app?</summary>
-      <p>No. Hassonic is an independent, unofficial app made by one person. It isn't affiliated with or endorsed by Home Assistant, Nabu Casa or the Open Home Foundation. It works alongside the official Companion app, which you can keep for notifications and sensors.</p></details>
-    <details class="faq"><summary>What do I need?</summary>
-      <p>A Home Assistant your iPhone can reach (at home, or from anywhere through Home Assistant Cloud or your own address), and an iPhone on iOS 26 or later. Each card needs only its own integration; see <a href="configuration.html#supported-cards">supported cards</a>.</p></details>
-    <details class="faq"><summary>Can I try it without Home Assistant?</summary>
-      <p>Yes. Tap <strong>Try the Demo</strong> on the welcome screen. It shows a made-up home that works offline, and Exit Demo takes you back.</p></details>
-    <details class="faq"><summary>Does it collect any data?</summary>
-      <p>No. The app talks only to your own Home Assistant. There are no accounts, analytics or ads, and nothing about your home is sent to the developer. See the <a href="privacy.html">privacy policy</a>.</p></details>
-    <details class="faq"><summary>Why a YAML file instead of an editor in the app?</summary>
-      <p>One file you own, versioned however you like, that any household can share. The app writes a starter from your devices, validates every change, names the line that's wrong, and keeps the last good version if a new one breaks.</p></details>
-    <details class="faq"><summary>Is my dashboard file private?</summary>
-      <p>Files in Home Assistant's <code>www</code> folder are served at <code>/local/</code> without a login, to anyone who can reach your Home Assistant. The dashboard holds entity IDs and names, not passwords, but don't put anything in it you wouldn't want seen.</p></details>
-    <details class="faq"><summary>Does it do push notifications?</summary>
-      <p>Not in the public app, so it never asks. Keep using the Companion app for notifications. A build of your own can add push with your own Firebase project and relay.</p></details>
-    <details class="faq"><summary>What is this page doing in my sign-in?</summary>
-      <p>When you log in, Home Assistant checks that the app is who it says it is by reading a small public page, this one, that names the app's return address. It holds no data. You can <a href="sign-in-page.html">host your own copy</a> and enter its address in the app.</p></details>
-    <details class="faq"><summary>Is it free?</summary>
-      <p>Yes, and open source under the MIT license. <a href="build-your-own.html">Make your own build</a> if you like.</p></details>
+    <p>Is it official? Does it collect data? Can I try it without Home Assistant? The <a href="faq.html">FAQ</a> answers those and more.</p>
   </main>
 
   <footer>
     <nav aria-label="Footer">
       <a href="setup.html">Setup</a>
-      <a href="configuration.html">Dashboard reference</a>
+      <a href="https://github.com/JeffSteinbok/Hassonic-iOS/blob/main/docs/dashboard/README.md">Dashboard reference</a>
+      <a href="faq.html">FAQ</a>
       <a href="sign-in-page.html">Sign-in page</a>
-      <a href="build-your-own.html">Build your own</a>
+      <a href="https://github.com/JeffSteinbok/Hassonic-Household-Template#readme">Build your own</a>
       <a href="privacy.html">Privacy</a>
       <a href="support.html">Support</a>
     </nav>

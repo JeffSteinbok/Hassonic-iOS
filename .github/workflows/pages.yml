@@ -3,13 +3,16 @@ name: Website
 # docs/ is the GitHub Pages site (main branch, /docs folder), and its front
 # page is Hassonic's live sign-in client ID. This builds it the way Pages does
 # and fails if the sign-in tag is missing, so a site change can't break login.
+# It also checks every link on the built site and in the dashboard reference
+# (docs/dashboard, read on GitHub, not published), and that every card type
+# the app decodes has a page there.
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "scripts/check_site.py", ".github/workflows/pages.yml"]
+    paths: ["docs/**", "scripts/check_site.py", ".github/workflows/pages.yml", "Hassonic/DashboardConfiguration.swift"]
   pull_request:
     branches: [main]
-    paths: ["docs/**", "scripts/check_site.py", ".github/workflows/pages.yml"]
+    paths: ["docs/**", "scripts/check_site.py", ".github/workflows/pages.yml", "Hassonic/DashboardConfiguration.swift"]
   workflow_dispatch:
 
 jobs:
@@ -28,7 +31,7 @@ jobs:
           source: ./docs
           destination: ./_site
 
-      - name: The sign-in tag is in the built page, and every page built
+      - name: The sign-in tag is in the built page, every page built, every link resolves
         run: python3 scripts/check_site.py _site --built
 
       - name: Upload the built site
