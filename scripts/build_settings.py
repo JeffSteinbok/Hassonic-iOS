@@ -30,9 +30,11 @@ def _read(path: Path, values: dict[str, str]) -> None:
         values[key.strip()] = value.split("//", 1)[0].strip().replace("$()", "")
 
 
-def xcconfig_value(name: str) -> str:
+def xcconfig_value(name: str, config: str = "Base.xcconfig") -> str:
+    """`name` as the build sees it: Base and Local, or for
+    config="Public.xcconfig" the public app, whose values win over Local's."""
     values: dict[str, str] = {}
-    _read(CONFIG_DIR / "Base.xcconfig", values)
+    _read(CONFIG_DIR / config, values)
     value = values.get(name, "")
     # Expand $(OTHER) references, as Xcode does.
     while (match := re.search(r"\$\((\w+)\)", value)):

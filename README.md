@@ -272,7 +272,8 @@ they're current.
 | `scripts/screenshots.py` | Retakes the README screenshots. |
 | `scripts/demo_household.py` | Rewrites the demo household the app bundles (`--check` to compare). |
 | `scripts/check_site.py` | Checks the website's front page still carries the sign-in tag (CI runs it). |
-| `scripts/testflight.sh` | Archives a Release build and uploads it to TestFlight with your `Local.xcconfig`. |
+| `scripts/testflight.sh` | Archives a Release build and uploads it to TestFlight with your `Local.xcconfig`; `--public` for the public Hassonic app, `--no-upload` to stop at an `.ipa`. |
+| `scripts/asc_public_app.py` | Registers the public app's bundle IDs and App Store profiles through the App Store Connect API. |
 
 ---
 
