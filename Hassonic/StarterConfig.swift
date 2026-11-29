@@ -86,8 +86,17 @@ struct StarterConfig: Equatable {
         let day = now.formatted(.iso8601.year().month().day())
         out += [
             "# A starter dashboard for \(AppIdentity.name), made from your Home Assistant on \(day).",
-            "# Save it as \(fileName) in the www folder next to configuration.yaml",
-            "# (Home Assistant serves it at /local/\(fileName)), then pull down in the app.",
+            "# Save it as /config/www/\(fileName) on Home Assistant, which serves it",
+            "# at /local/\(fileName), then pull down in the app.",
+        ]
+        let folder = (fileName as NSString).deletingLastPathComponent
+        if !folder.isEmpty {
+            out += [
+                "# Room pictures and TV app logos go beside it, in /config/www/\(folder)/rooms/",
+                "# and /config/www/\(folder)/apps/, written /local/\(folder)/rooms/<file> here.",
+            ]
+        }
+        out += [
             "# Reorder, rename and remove anything; every option is in",
             "# \(AppIdentity.configurationGuideURL.absoluteString)",
             "",

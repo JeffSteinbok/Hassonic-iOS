@@ -22,7 +22,7 @@ without a login, so the folder is at `/local/hassonic/`.
 
 The connect screen's **Dashboard file** is the dashboard's path under
 `/local/`, and each server keeps its own. It accepts subfolders; `.yaml` is
-added if left off, and a leading `/local/` or `www/` is dropped. A Debug build
+added if left off, and a leading `/local/`, `www/` or `/config/www/` is dropped. A Debug build
 reads `<name>-dev.yaml` beside it.
 
 ## Install

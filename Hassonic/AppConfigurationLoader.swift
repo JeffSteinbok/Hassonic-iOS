@@ -407,7 +407,7 @@ enum DashboardRemoteLoadError: LocalizedError, Equatable {
             return "Home Assistant returned an empty dashboard file."
         case .htmlBody:
             return "Home Assistant returned a web page instead of the dashboard YAML. "
-                + "It may still be starting up, or \(AppConstants.configFileName) may not be in its www folder."
+                + "It may still be starting up, or the file may not be in its www folder (/config/www/\(AppConstants.configFileName))."
         }
     }
 }

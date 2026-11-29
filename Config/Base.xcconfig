@@ -12,9 +12,11 @@ APP_BUNDLE_ID = $(BUNDLE_ID_PREFIX).Hassonic
 // The name under the icon; Debug builds add " Dev".
 APP_NAME = Hassonic
 
-// The dashboard file the app fetches from Home Assistant's www folder:
-// <name>.yaml, and <name>-dev.yaml for Debug builds.
-CONFIG_NAME = hassonic
+// The dashboard the app fetches, as a path under Home Assistant's /local/
+// (its /config/www folder): <name>.yaml, and <name>-dev.yaml for Debug
+// builds. hassonic/dashboard is /config/www/hassonic/dashboard.yaml, in the
+// hassonic folder that also holds rooms/ and apps/.
+CONFIG_NAME = hassonic/dashboard
 
 // Your Apple Developer team ID (Xcode → Settings → Accounts). Empty signs
 // for the simulator only.

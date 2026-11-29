@@ -13,9 +13,10 @@ BUNDLE_ID_PREFIX = net.steinbok
 APP_BUNDLE_ID = net.steinbok.Hassonic
 APP_NAME = Hassonic
 
-// www/hassonic.yaml on the user's Home Assistant (hassonic-dev.yaml for
-// Public Debug).
-CONFIG_NAME = hassonic
+// /config/www/hassonic/dashboard.yaml on the user's Home Assistant
+// (dashboard-dev.yaml beside it for Public Debug), with rooms/ and apps/ in
+// the same folder.
+CONFIG_NAME = hassonic/dashboard
 
 APP_URL_SCHEME = hassonic
 
